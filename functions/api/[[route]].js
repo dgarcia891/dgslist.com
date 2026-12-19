@@ -23,23 +23,30 @@ const shippingFor = (env, priceCents) => priceCents >= num(env.SHIP_FREE_OVER_CE
 const sourceUrl = (base, handle) => `${base}/products/${encodeURIComponent(handle)}`;
 const PUBLIC = 'id, slug, title, brand, category, price_cents, status, blurb, description, why, created_at, checked_at';
 
-async function getJson(url, ms = 6000) {
-  const ctl = new AbortController();
-  const timer = setTimeout(() => ctl.abort(), ms);
-  try {
-    const r = await fetch(url, { signal: ctl.signal, headers: { accept: 'application/json', 'user-agent': 'dgslist-store/1.0' } });
-    if (!r.ok) return { ok: false, status: r.status };
-    return { ok: true, data: await r.json() };
-  } catch (e) {
-    return { ok: false, status: 0, error: String(e) };
-  } finally { clearTimeout(timer); }
+async function getJson(url, ms = 6000, tries = 3) {
+  let last = { ok: false, status: 0 };
+  for (let i = 0; i < tries; i++) {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), ms);
+    try {
+      const r = await fetch(url, { signal: ctl.signal, headers: { accept: 'application/json', 'user-agent': 'dgslist-store/1.0 (+https://dgslist.com)' } });
+      if (r.ok) return { ok: true, data: await r.json(), tries: i + 1 };
+      last = { ok: false, status: r.status, retryAfter: r.headers.get('retry-after') };
+      if (r.status !== 429 && r.status < 500) return last;
+      // The supplier asked us to slow down: wait as told (capped) and ask again.
+      await new Promise((res) => setTimeout(res, Math.min(Number(last.retryAfter) || 1, 2) * 1000 * (i + 1)));
+    } catch (e) {
+      last = { ok: false, status: 0, error: String(e) };
+    } finally { clearTimeout(timer); }
+  }
+  return last;
 }
 
 // Ask the supplier right now whether the item can be ordered and what it costs.
 // Returns { known:false } when the supplier could not be reached, so callers never guess.
 async function checkSupplier(base, handle) {
   const r = await getJson(`${sourceUrl(base, handle)}.js`);
-  if (!r.ok) return r.status === 404 ? { known: true, available: false, gone: true } : { known: false, why: `${r.status} ${r.error || ''}` };
+  if (!r.ok) return r.status === 404 ? { known: true, available: false, gone: true } : { known: false, why: `${r.status} retry-after=${r.retryAfter} ${r.error || ''}` };
   const p = r.data;
   if (typeof p.available !== 'boolean' || !Number.isFinite(p.price)) return { known: false };
   const open = (p.variants || []).filter((v) => v.available).map((v) => v.price).filter(Number.isFinite);
