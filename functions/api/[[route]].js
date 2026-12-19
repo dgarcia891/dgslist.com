@@ -156,6 +156,17 @@ async function ensureSeed(env) {
 const routes = {
   'GET catalog': async (env) => { await ensureSeed(env); return json({ products: (await env.DB.prepare(`SELECT ${PUBLIC} FROM products WHERE status != 'hidden' ORDER BY created_at DESC, id`).all()).results, live: true }); },
 
+  'GET diag': async (env, req, url) => {
+    const out = [];
+    for (const p of (await withSupplier(env, 'p.id IN (' + url.searchParams.get('ids').split(',').map(Number).join(',') + ')').all()).results) {
+      const u = `${sourceUrl(p.base_url, p.handle)}.js`;
+      try { const r = await fetch(u, { headers: { accept: 'application/json', 'user-agent': 'dgslist-store/1.0' } }); const t = await r.text();
+        out.push({ u, status: r.status, final: r.url, type: r.headers.get('content-type'), head: t.slice(0, 120) }); }
+      catch (e) { out.push({ u, error: String(e) }); }
+    }
+    return json(out);
+  },
+
   'GET search': async (env, req, url) => {
     const q = (url.searchParams.get('q') || '').trim().slice(0, 80);
     if (q.length < 2) return json({ q, products: [] });
