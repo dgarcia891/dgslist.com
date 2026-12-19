@@ -159,10 +159,8 @@ const routes = {
   'GET diag': async (env, req, url) => {
     const out = [];
     for (const p of (await withSupplier(env, 'p.id IN (' + url.searchParams.get('ids').split(',').map(Number).join(',') + ')').all()).results) {
-      const u = `${sourceUrl(p.base_url, p.handle)}.js`;
-      try { const r = await fetch(u, { headers: { accept: 'application/json', 'user-agent': 'dgslist-store/1.0' } }); const t = await r.text();
-        out.push({ u, status: r.status, final: r.url, type: r.headers.get('content-type'), head: t.slice(0, 120) }); }
-      catch (e) { out.push({ u, error: String(e) }); }
+      try { const r = await recheck(env, p); out.push({ id: p.id, known: r.known, available: r.available, cost: r.cost_cents, price: r.product?.price_cents }); }
+      catch (e) { out.push({ id: p.id, error: String(e), stack: String(e.stack).slice(0, 300) }); }
     }
     return json(out);
   },
