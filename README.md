@@ -17,15 +17,13 @@ A store with no inventory. Every listing points at a supplier's own product page
 - **Owner view**: `/#/admin` shows orders (with a link to place each one at the supplier), waiting lists, requests, what people search for, and the email list.
 - Without a Stripe key, checkout saves a reservation instead of taking payment.
 
-## One-time setup (Cloudflare Pages)
-1. Create a D1 database named `dgslist-store`; put its id in `wrangler.toml`.
-2. Create a Pages project from this repository. Build command: none. Output folder: `public`.
-3. Apply the migrations: `npx wrangler d1 migrations apply dgslist-store --remote`.
-4. In the Pages project settings add secrets: `ADMIN_KEY`, `CRON_KEY`, and when ready `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` (webhook address: `/api/stripe-webhook`, event `checkout.session.completed`).
-5. In this repository add Actions secrets `SITE_URL` and `CRON_KEY`.
-6. Optional: bind Workers AI as `AI` so automatically found items get written descriptions.
+## Where it runs
+Cloudflare Pages project `dgslist-store` (test address: https://dgslist-store.pages.dev), database `dgslist-store` (D1). Every push to the `store` branch deploys.
+
+Still to set, in the Pages project settings: `ADMIN_KEY` (opens the owner view), `CRON_KEY`, and when ready `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` (webhook address `/api/stripe-webhook`, event `checkout.session.completed`). The 3-hourly job also needs Actions secrets `SITE_URL` and `CRON_KEY`, and only runs once this branch is the repository's default branch. Optional: bind Workers AI as `AI` for written descriptions of automatically found items.
 
 Settings in `wrangler.toml`: `MARKUP` (0.15 = 15%), `SHIP_FLAT_CENTS`, `SHIP_FREE_OVER_CENTS`, `MIN_COST_CENTS`.
 
-## Not yet tested against the real services
-Stripe payment and webhook, Workers AI descriptions, and deployment itself. The stock check and supplier search were tested against a stand-in built to the suppliers' real response format; the real endpoints were read by hand on 2026-12-19.
+## What has and has not been tested
+Tested on the deployed site on 2026-12-19: catalog, live stock check against all 12 suppliers, search that lists new items from suppliers, waitlist form, and the buy dialog up to "Reserve it". Suppliers sometimes answer "slow down" (HTTP 429); the store waits and asks again, and refuses the sale if it still cannot confirm.
+Not tested against the real services: Stripe payment and webhook, Workers AI descriptions, the scheduled job.

@@ -163,16 +163,6 @@ async function ensureSeed(env) {
 const routes = {
   'GET catalog': async (env) => { await ensureSeed(env); return json({ products: (await env.DB.prepare(`SELECT ${PUBLIC} FROM products WHERE status != 'hidden' ORDER BY created_at DESC, id`).all()).results, live: true }); },
 
-  'GET diag': async (env, req, url) => {
-    if (url.searchParams.get('v')) { try { return await routes['POST verify'](env, req, url, { id: Number(url.searchParams.get('v')) }); } catch (e) { return json({ error: String(e), stack: String(e.stack).slice(0, 400) }); } }
-    const out = [];
-    for (const p of (await withSupplier(env, 'p.id IN (' + url.searchParams.get('ids').split(',').map(Number).join(',') + ')').all()).results) {
-      try { const r = await recheck(env, p); out.push({ id: p.id, known: r.known, available: r.available, cost: r.cost_cents, price: r.product?.price_cents }); }
-      catch (e) { out.push({ id: p.id, error: String(e), stack: String(e.stack).slice(0, 300) }); }
-    }
-    return json(out);
-  },
-
   'GET search': async (env, req, url) => {
     const q = (url.searchParams.get('q') || '').trim().slice(0, 80);
     if (q.length < 2) return json({ q, products: [] });
@@ -189,7 +179,7 @@ const routes = {
     const product = await withSupplier(env, 'p.id = ?', body.id).first();
     if (!product) return bad('Unknown item', 404);
     const r = await recheck(env, product);
-    if (!r.known) { await env.DB.prepare('INSERT INTO searches (q, results) VALUES (?, -1)').bind(`DBG verify ${product.handle} ${r.why}`.slice(0, 300)).run(); return json({ confirmed: false, reason: 'supplier_unreachable' }); }
+    if (!r.known) { console.warn('supplier check failed', product.handle, r.why); return json({ confirmed: false, reason: 'supplier_unreachable' }); }
     return json({ confirmed: true, available: r.available, price_cents: r.product.price_cents, shipping_cents: shippingFor(env, r.product.price_cents), pay: Boolean(env.STRIPE_SECRET_KEY) });
   },
 
@@ -280,5 +270,5 @@ export async function onRequest({ request, env, params }) {
     if (body.website) return json({ ok: true }); // hidden field only bots fill in
   }
   try { return await handler(env, request, url, body); }
-  catch (e) { console.error(name, e); try { await env.DB.prepare('INSERT INTO searches (q, results) VALUES (?, -1)').bind(`DBG throw ${name} ${e}`.slice(0, 300)).run(); } catch {} return bad('Something went wrong on our side', 500); }
+  catch (e) { console.error(name, e); return bad('Something went wrong on our side', 500); }
 }
