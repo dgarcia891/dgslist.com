@@ -39,7 +39,7 @@ async function getJson(url, ms = 6000) {
 // Returns { known:false } when the supplier could not be reached, so callers never guess.
 async function checkSupplier(base, handle) {
   const r = await getJson(`${sourceUrl(base, handle)}.js`);
-  if (!r.ok) return r.status === 404 ? { known: true, available: false, gone: true } : { known: false };
+  if (!r.ok) return r.status === 404 ? { known: true, available: false, gone: true } : { known: false, why: `${r.status} ${r.error || ''}` };
   const p = r.data;
   if (typeof p.available !== 'boolean' || !Number.isFinite(p.price)) return { known: false };
   const open = (p.variants || []).filter((v) => v.available).map((v) => v.price).filter(Number.isFinite);
@@ -182,7 +182,7 @@ const routes = {
     const product = await withSupplier(env, 'p.id = ?', body.id).first();
     if (!product) return bad('Unknown item', 404);
     const r = await recheck(env, product);
-    if (!r.known) return json({ confirmed: false, reason: 'supplier_unreachable' });
+    if (!r.known) { await env.DB.prepare('INSERT INTO searches (q, results) VALUES (?, -1)').bind(`DBG verify ${product.handle} ${r.why}`.slice(0, 300)).run(); return json({ confirmed: false, reason: 'supplier_unreachable' }); }
     return json({ confirmed: true, available: r.available, price_cents: r.product.price_cents, shipping_cents: shippingFor(env, r.product.price_cents), pay: Boolean(env.STRIPE_SECRET_KEY) });
   },
 
@@ -273,5 +273,5 @@ export async function onRequest({ request, env, params }) {
     if (body.website) return json({ ok: true }); // hidden field only bots fill in
   }
   try { return await handler(env, request, url, body); }
-  catch (e) { console.error(name, e); return bad('Something went wrong on our side', 500); }
+  catch (e) { console.error(name, e); try { await env.DB.prepare('INSERT INTO searches (q, results) VALUES (?, -1)').bind(`DBG throw ${name} ${e}`.slice(0, 300)).run(); } catch {} return bad('Something went wrong on our side', 500); }
 }
