@@ -11,4 +11,4 @@ MIN_COST_CENTS = "4000"
 [[d1_databases]]
 binding = "DB"
 database_name = "dgslist-store"
-database_id = "REPLACE_AT_SETUP"
+database_id = "3807dbd2-a0dd-44fe-a0cd-242ab10dee14"

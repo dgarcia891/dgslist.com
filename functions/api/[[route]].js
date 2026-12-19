@@ -1,6 +1,8 @@
 // Store backend: catalog, search that sources on demand, live stock check, checkout, capture forms, admin, sourcing job.
 // Runs as a Cloudflare Pages Function with a D1 database bound as DB.
 
+import seed from '../../data/seed.json';
+
 const BLOCK = /\b(gun|firearm|ammo|ammunition|rifle|pistol|holster|kni(fe|ves)|blade|machete|crossbow|taser|stun|pepper spray|armor|suppressor|gift ?card|warranty|sticker|patch|shirt|hat|hoodie|replacement|refill|cable|adapter|mount|cartridge|bogo|sample|subscription)\b/i;
 const CATEGORY_WORDS = {
   power: /power|solar|battery|generator|charg/i, water: /water|purif|filter/i, food: /food|meal|freeze|ration|calorie/i,
@@ -139,8 +141,20 @@ async function verifyStripe(env, raw, header) {
   return diff === 0;
 }
 
+// First run on an empty database: load the starting catalog that ships with the code.
+async function ensureSeed(env) {
+  if ((await env.DB.prepare('SELECT count(*) AS n FROM suppliers').first()).n) return;
+  const stmts = seed.suppliers.map(([id, name, url]) => env.DB.prepare('INSERT OR IGNORE INTO suppliers (id,name,base_url) VALUES (?,?,?)').bind(id, name, url));
+  for (const p of seed.products) {
+    const cost = Math.round(p.cost * 100);
+    stmts.push(env.DB.prepare("INSERT OR IGNORE INTO products (slug,title,brand,category,supplier_id,handle,cost_cents,price_cents,status,blurb,description,why,checked_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,datetime('now'))")
+      .bind(slugify(p.t), p.t, p.b, p.c, p.s, p.h, cost, priceFor(env, cost), p.a ? 'live' : 'sold_out', p.blurb, p.d, p.w));
+  }
+  await env.DB.batch(stmts);
+}
+
 const routes = {
-  'GET catalog': async (env) => json({ products: (await env.DB.prepare(`SELECT ${PUBLIC} FROM products WHERE status != 'hidden' ORDER BY created_at DESC, id`).all()).results, live: true }),
+  'GET catalog': async (env) => { await ensureSeed(env); return json({ products: (await env.DB.prepare(`SELECT ${PUBLIC} FROM products WHERE status != 'hidden' ORDER BY created_at DESC, id`).all()).results, live: true }); },
 
   'GET search': async (env, req, url) => {
     const q = (url.searchParams.get('q') || '').trim().slice(0, 80);
