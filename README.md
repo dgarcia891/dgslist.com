@@ -1,30 +1,31 @@
-# dgslist.com — David's List
+# dgslist.com store ("Holdout", working name)
 
-A simple page of David's recommendations. You edit **Trello**; the site updates itself every 30 minutes.
+A store with no inventory. Every listing points at a supplier's own product page. Before anyone pays, the store asks that supplier whether the item is in stock and what it costs right now.
 
-## How to add a recommendation (in the Trello app)
-| In Trello | Shows on the site as |
-|---|---|
-| **List** (e.g. `🛒 Products & Gear`) | A category tab. Put an emoji at the start to give it an icon. |
-| **Card title** | The recommendation's name |
-| **Description** | Why you like it. The first paragraph is the short preview on the card. |
-| **Cover photo** | The picture |
-| **Attached link** | The button (Amazon, Yelp, website…). Rename the attachment to change the button text, e.g. "Buy on Amazon". |
-| **Labels** | Tags. A label named **Top pick** adds a ★ badge and puts it first. A label named **Hidden** keeps it off the site. |
-| **List name starting with `_`** (e.g. `_Ideas`) | Never shown — use it for drafts. |
+## What is where
+- `public/` the storefront (plain HTML, CSS, JavaScript; no build step)
+- `functions/api/[[route]].js` the backend (Cloudflare Pages Function)
+- `migrations/` database tables and the starting catalog (Cloudflare D1)
+- `data/seed.json` the starting catalog, suppliers, departments and guides. Edit this, then run `node tools/build.mjs`
+- `test/run.sh` end-to-end test against a stand-in supplier: `bash test/run.sh`
+- `.github/workflows/source.yml` every 3 hours: re-check stock, list new finds
 
-Drag cards to set the order. Archive a card to remove it.
+## How it behaves
+- **Buy**: live check with the supplier, then payment. Sold out or unreachable means no charge.
+- **Search**: looks in the catalog; if it finds fewer than 3 items it searches every supplier and lists what fits, at cost plus markup.
+- **Sold out**: stays listed, collects emails. When stock returns the entries are flagged "ready" in the owner view.
+- **Owner view**: `/#/admin` shows orders (with a link to place each one at the supplier), waiting lists, requests, what people search for, and the email list.
+- Without a Stripe key, checkout saves a reservation instead of taking payment.
 
-## Update right now
-Repo → Actions → "Sync Trello & publish" → Run workflow.
+## One-time setup (Cloudflare Pages)
+1. Create a D1 database named `dgslist-store`; put its id in `wrangler.toml`.
+2. Create a Pages project from this repository. Build command: none. Output folder: `public`.
+3. Apply the migrations: `npx wrangler d1 migrations apply dgslist-store --remote`.
+4. In the Pages project settings add secrets: `ADMIN_KEY`, `CRON_KEY`, and when ready `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` (webhook address: `/api/stripe-webhook`, event `checkout.session.completed`).
+5. In this repository add Actions secrets `SITE_URL` and `CRON_KEY`.
+6. Optional: bind Workers AI as `AI` so automatically found items get written descriptions.
 
-## Settings (one-time)
-- Repo → Settings → Secrets and variables → Actions → secrets `TRELLO_KEY`, `TRELLO_TOKEN` (read-only), `TRELLO_BOARD`.
-- Repo → Settings → Pages → Source: **GitHub Actions**; custom domain `dgslist.com`.
-- DNS: four `A` records for `@` → 185.199.108.153, 185.199.109.153, 185.199.110.153, 185.199.111.153; `CNAME` for `www` → `dgarcia891.github.io`.
-- Optional affiliate disclosure: Actions → Variables → `DISCLOSURE`.
+Settings in `wrangler.toml`: `MARKUP` (0.15 = 15%), `SHIP_FLAT_CENTS`, `SHIP_FREE_OVER_CENTS`, `MIN_COST_CENTS`.
 
-## Files
-- `site/` — the website
-- `scripts/sync-trello.mjs` — pulls the Trello board into `site/data/recs.json` and `site/img/`
-- `.github/workflows/deploy.yml` — runs the sync every 30 min and publishes
+## Not yet tested against the real services
+Stripe payment and webhook, Workers AI descriptions, and deployment itself. The stock check and supplier search were tested against a stand-in built to the suppliers' real response format; the real endpoints were read by hand on 2026-12-19.

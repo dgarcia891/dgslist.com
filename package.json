@@ -1,0 +1,26 @@
+{
+  "name": "dgslist.com",
+  "version": "1.0.0",
+  "description": "A simple page of David's recommendations. You edit **Trello**; the site updates itself every 30 minutes.",
+  "main": "index.js",
+  "directories": {
+    "test": "test"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dgarcia891/dgslist.com.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/dgarcia891/dgslist.com/issues"
+  },
+  "homepage": "https://github.com/dgarcia891/dgslist.com#readme",
+  "devDependencies": {
+    "wrangler": "^4.176.0"
+  }
+}

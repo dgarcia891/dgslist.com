@@ -1,0 +1,253 @@
+// Store backend: catalog, search that sources on demand, live stock check, checkout, capture forms, admin, sourcing job.
+// Runs as a Cloudflare Pages Function with a D1 database bound as DB.
+
+const BLOCK = /\b(gun|firearm|ammo|ammunition|rifle|pistol|holster|kni(fe|ves)|blade|machete|crossbow|taser|stun|pepper spray|armor|suppressor|gift ?card|warranty|sticker|patch|shirt|hat|hoodie|replacement|refill|cable|adapter|mount|cartridge|bogo|sample|subscription)\b/i;
+const CATEGORY_WORDS = {
+  power: /power|solar|battery|generator|charg/i, water: /water|purif|filter/i, food: /food|meal|freeze|ration|calorie/i,
+  comms: /radio|inreach|satellite|gmrs|mesh|walkie/i, signal: /faraday|emp|rf shield|signal/i,
+  knowledge: /offline|wikipedia|library|disk|book|guide/i, medical: /first aid|medic|trauma|tourniquet|ifak/i,
+  kits: /kit|bag|pack|system/i,
+};
+// What the sourcing job looks for at every supplier when nobody has asked for anything.
+const STANDING_TERMS = ['power station', 'solar', 'water purifier', 'emergency food', 'radio', 'faraday', 'first aid kit', 'survival kit', 'offline'];
+
+const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
+const bad = (message, status = 400) => json({ error: message }, status);
+const validEmail = (e) => typeof e === 'string' && e.length < 200 && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e);
+const slugify = (s) => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 70);
+const num = (v, fallback) => Number.isFinite(Number(v)) && v !== undefined && v !== '' ? Number(v) : fallback;
+const priceFor = (env, costCents) => Math.round((costCents / 100) * (1 + num(env.MARKUP, 0.15))) * 100;
+const shippingFor = (env, priceCents) => priceCents >= num(env.SHIP_FREE_OVER_CENTS, 25000) ? 0 : num(env.SHIP_FLAT_CENTS, 995);
+const sourceUrl = (base, handle) => `${base}/products/${encodeURIComponent(handle)}`;
+const PUBLIC = 'id, slug, title, brand, category, price_cents, status, blurb, description, why, created_at, checked_at';
+
+async function getJson(url, ms = 6000) {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), ms);
+  try {
+    const r = await fetch(url, { signal: ctl.signal, headers: { accept: 'application/json', 'user-agent': 'dgslist-store/1.0' } });
+    if (!r.ok) return { ok: false, status: r.status };
+    return { ok: true, data: await r.json() };
+  } catch (e) {
+    return { ok: false, status: 0, error: String(e) };
+  } finally { clearTimeout(timer); }
+}
+
+// Ask the supplier right now whether the item can be ordered and what it costs.
+// Returns { known:false } when the supplier could not be reached, so callers never guess.
+async function checkSupplier(base, handle) {
+  const r = await getJson(`${sourceUrl(base, handle)}.js`);
+  if (!r.ok) return r.status === 404 ? { known: true, available: false, gone: true } : { known: false };
+  const p = r.data;
+  if (typeof p.available !== 'boolean' || !Number.isFinite(p.price)) return { known: false };
+  const open = (p.variants || []).filter((v) => v.available).map((v) => v.price).filter(Number.isFinite);
+  return { known: true, available: p.available, cost_cents: open.length ? Math.min(...open) : p.price };
+}
+
+async function recheck(env, product) {
+  const live = await checkSupplier(product.base_url, product.handle);
+  if (!live.known) return { ...live, product };
+  const cost = live.available ? live.cost_cents : product.cost_cents;
+  const price = priceFor(env, cost), status = live.available ? 'live' : 'sold_out';
+  await env.DB.prepare("UPDATE products SET cost_cents=?, price_cents=?, status=?, checked_at=datetime('now') WHERE id=?").bind(cost, price, status, product.id).run();
+  if (status === 'live' && product.status === 'sold_out') {
+    await env.DB.prepare("UPDATE waitlist SET status='ready' WHERE product_id=? AND status='waiting'").bind(product.id).run();
+  }
+  return { ...live, product: { ...product, cost_cents: cost, price_cents: price, status } };
+}
+
+const withSupplier = (env, where, ...args) =>
+  env.DB.prepare(`SELECT p.*, s.base_url FROM products p JOIN suppliers s ON s.id = p.supplier_id WHERE ${where}`).bind(...args);
+
+function guessCategory(text) {
+  for (const [cat, re] of Object.entries(CATEGORY_WORDS)) if (re.test(text)) return cat;
+  return 'kits';
+}
+
+async function describe(env, title, brand) {
+  const plain = { blurb: `${title}, sourced from ${brand}.`, description: `We found this at ${brand} and can order it for you. Stock and price are confirmed with the supplier before you pay.`, why: null };
+  if (!env.AI) return plain;
+  try {
+    const out = await env.AI.run(env.AI_MODEL || '@cf/meta/llama-3.1-8b-instruct', { messages: [
+      { role: 'system', content: 'You write short, plain, honest product copy for a preparedness store. Never invent specifications or numbers. Reply as JSON with keys blurb (one sentence), description (two sentences), why (one sentence on why it matters when more of life is automated).' },
+      { role: 'user', content: `Product: ${title}. Brand: ${brand}.` }] });
+    const parsed = JSON.parse(String(out.response).match(/\{[\s\S]*\}/)[0]);
+    if (parsed.blurb && parsed.description) return { blurb: String(parsed.blurb), description: String(parsed.description), why: parsed.why ? String(parsed.why) : null };
+  } catch { /* fall through to the plain text */ }
+  return plain;
+}
+
+// Look for a term in every supplier's own search and list anything suitable that we do not carry yet.
+async function sourceTerm(env, term, limit = 4) {
+  const suppliers = (await env.DB.prepare('SELECT * FROM suppliers WHERE active = 1').all()).results;
+  const found = await Promise.all(suppliers.map(async (s) => {
+    const r = await getJson(`${s.base_url}/search/suggest.json?q=${encodeURIComponent(term)}&resources[type]=product&resources[limit]=6`, 4500);
+    const items = r.ok ? r.data?.resources?.results?.products || [] : [];
+    return items.map((it) => ({ supplier: s, handle: it.handle, title: String(it.title || '').replace(/[®™]/g, ''), brand: it.vendor || s.name, available: it.available !== false, cost: Math.round(parseFloat(it.price) * 100) }));
+  }));
+  const added = [];
+  for (const it of found.flat()) {
+    if (added.length >= limit) break;
+    if (!it.handle || !it.available || !Number.isFinite(it.cost) || it.cost < num(env.MIN_COST_CENTS, 4000) || BLOCK.test(it.title)) continue;
+    const exists = await env.DB.prepare('SELECT 1 FROM products WHERE supplier_id=? AND handle=?').bind(it.supplier.id, it.handle).first();
+    if (exists) continue;
+    const text = await describe(env, it.title, it.brand);
+    const slug = `${slugify(it.title)}-${it.supplier.id}`;
+    const res = await env.DB.prepare("INSERT OR IGNORE INTO products (slug,title,brand,category,supplier_id,handle,cost_cents,price_cents,status,blurb,description,why,auto,checked_at) VALUES (?,?,?,?,?,?,?,?,'live',?,?,?,1,datetime('now'))")
+      .bind(slug, it.title, it.brand, guessCategory(`${it.title} ${term}`), it.supplier.id, it.handle, it.cost, priceFor(env, it.cost), text.blurb, text.description, text.why).run();
+    if (res.meta.changes) added.push(slug);
+  }
+  return added;
+}
+
+async function search(env, q) {
+  const words = q.toLowerCase().split(/\s+/).filter((w) => w.length > 1).slice(0, 6);
+  if (!words.length) return [];
+  const where = words.map(() => "(lower(title) LIKE ? OR lower(brand) LIKE ? OR lower(blurb) LIKE ? OR lower(category) LIKE ?)").join(' AND ');
+  const args = words.flatMap((w) => Array(4).fill(`%${w}%`));
+  return (await env.DB.prepare(`SELECT ${PUBLIC} FROM products WHERE status != 'hidden' AND ${where} ORDER BY status, created_at DESC LIMIT 40`).bind(...args).all()).results;
+}
+
+async function stripeSession(env, origin, order, product) {
+  const form = new URLSearchParams({
+    mode: 'payment', customer_email: order.email, client_reference_id: String(order.id), 'metadata[order_id]': String(order.id),
+    success_url: `${origin}/#/thanks/${order.id}`, cancel_url: `${origin}/#/p/${product.slug}`,
+    'shipping_address_collection[allowed_countries][0]': 'US',
+    'line_items[0][quantity]': '1', 'line_items[0][price_data][currency]': 'usd',
+    'line_items[0][price_data][unit_amount]': String(order.price_cents), 'line_items[0][price_data][product_data][name]': product.title,
+  });
+  if (order.shipping_cents) {
+    form.set('shipping_options[0][shipping_rate_data][type]', 'fixed_amount');
+    form.set('shipping_options[0][shipping_rate_data][display_name]', 'Standard shipping');
+    form.set('shipping_options[0][shipping_rate_data][fixed_amount][amount]', String(order.shipping_cents));
+    form.set('shipping_options[0][shipping_rate_data][fixed_amount][currency]', 'usd');
+  }
+  const r = await fetch('https://api.stripe.com/v1/checkout/sessions', { method: 'POST', headers: { authorization: `Bearer ${env.STRIPE_SECRET_KEY}`, 'content-type': 'application/x-www-form-urlencoded' }, body: form });
+  const data = await r.json();
+  return r.ok ? data : { error: data.error?.message || 'Stripe refused the request' };
+}
+
+async function verifyStripe(env, raw, header) {
+  const parts = Object.fromEntries(String(header || '').split(',').map((kv) => kv.split('=')));
+  if (!parts.t || !parts.v1 || Math.abs(Date.now() / 1000 - Number(parts.t)) > 300) return false;
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(env.STRIPE_WEBHOOK_SECRET), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(`${parts.t}.${raw}`));
+  const hex = [...new Uint8Array(sig)].map((b) => b.toString(16).padStart(2, '0')).join('');
+  if (hex.length !== parts.v1.length) return false;
+  let diff = 0;
+  for (let i = 0; i < hex.length; i++) diff |= hex.charCodeAt(i) ^ parts.v1.charCodeAt(i);
+  return diff === 0;
+}
+
+const routes = {
+  'GET catalog': async (env) => json({ products: (await env.DB.prepare(`SELECT ${PUBLIC} FROM products WHERE status != 'hidden' ORDER BY created_at DESC, id`).all()).results, live: true }),
+
+  'GET search': async (env, req, url) => {
+    const q = (url.searchParams.get('q') || '').trim().slice(0, 80);
+    if (q.length < 2) return json({ q, products: [] });
+    let products = await search(env, q), sourced = 0;
+    if (products.length < 3 && q.length >= 3 && !BLOCK.test(q)) {
+      const recent = await env.DB.prepare("SELECT 1 FROM searches WHERE q=? AND sourced=1 AND created_at > datetime('now','-1 day')").bind(q.toLowerCase()).first();
+      if (!recent) { sourced = 1; if ((await sourceTerm(env, q)).length) products = await search(env, q); }
+    }
+    await env.DB.prepare('INSERT INTO searches (q, results, sourced) VALUES (?,?,?)').bind(q.toLowerCase(), products.length, sourced).run();
+    return json({ q, products });
+  },
+
+  'POST verify': async (env, req, url, body) => {
+    const product = await withSupplier(env, 'p.id = ?', body.id).first();
+    if (!product) return bad('Unknown item', 404);
+    const r = await recheck(env, product);
+    if (!r.known) return json({ confirmed: false, reason: 'supplier_unreachable' });
+    return json({ confirmed: true, available: r.available, price_cents: r.product.price_cents, shipping_cents: shippingFor(env, r.product.price_cents), pay: Boolean(env.STRIPE_SECRET_KEY) });
+  },
+
+  'POST checkout': async (env, req, url, body) => {
+    if (!validEmail(body.email)) return bad('Enter a valid email address');
+    const product = await withSupplier(env, 'p.id = ?', body.id).first();
+    if (!product) return bad('Unknown item', 404);
+    const r = await recheck(env, product);
+    if (!r.known) return json({ ok: false, reason: 'supplier_unreachable' });
+    if (!r.available) return json({ ok: false, reason: 'sold_out' });
+    const p = r.product;
+    if (p.price_cents !== Number(body.price_cents)) return json({ ok: false, reason: 'price_changed', price_cents: p.price_cents, shipping_cents: shippingFor(env, p.price_cents) });
+    const pay = Boolean(env.STRIPE_SECRET_KEY), shipping = shippingFor(env, p.price_cents);
+    const ins = await env.DB.prepare('INSERT INTO orders (product_id,title,email,name,price_cents,cost_cents,shipping_cents,source_url,status) VALUES (?,?,?,?,?,?,?,?,?)')
+      .bind(p.id, p.title, body.email, String(body.name || '').slice(0, 120), p.price_cents, p.cost_cents, shipping, sourceUrl(p.base_url, p.handle), pay ? 'pending_payment' : 'reserved').run();
+    const order = { id: ins.meta.last_row_id, email: body.email, price_cents: p.price_cents, shipping_cents: shipping };
+    if (!pay) return json({ ok: true, mode: 'reserved', order_id: order.id });
+    const session = await stripeSession(env, url.origin, order, p);
+    if (session.error) return json({ ok: false, reason: 'payment_unavailable', detail: session.error });
+    await env.DB.prepare('UPDATE orders SET stripe_session=? WHERE id=?').bind(session.id, order.id).run();
+    return json({ ok: true, mode: 'pay', url: session.url });
+  },
+
+  'POST stripe-webhook': async (env, req) => {
+    const raw = await req.text();
+    if (!env.STRIPE_WEBHOOK_SECRET || !(await verifyStripe(env, raw, req.headers.get('stripe-signature')))) return bad('Invalid signature');
+    const event = JSON.parse(raw);
+    if (event.type === 'checkout.session.completed') {
+      await env.DB.prepare("UPDATE orders SET status='paid' WHERE stripe_session=?").bind(event.data.object.id).run();
+    }
+    return json({ received: true });
+  },
+
+  'POST waitlist': async (env, req, url, body) => {
+    if (!validEmail(body.email)) return bad('Enter a valid email address');
+    if (!(await env.DB.prepare('SELECT 1 FROM products WHERE id=?').bind(body.id).first())) return bad('Unknown item', 404);
+    await env.DB.prepare('INSERT OR IGNORE INTO waitlist (product_id, email) VALUES (?,?)').bind(body.id, body.email).run();
+    return json({ ok: true });
+  },
+
+  'POST subscribe': async (env, req, url, body) => {
+    if (!validEmail(body.email)) return bad('Enter a valid email address');
+    await env.DB.prepare('INSERT OR IGNORE INTO subscribers (email) VALUES (?)').bind(body.email).run();
+    return json({ ok: true });
+  },
+
+  'POST request': async (env, req, url, body) => {
+    const q = String(body.q || '').trim().slice(0, 200);
+    if (!validEmail(body.email) || q.length < 2) return bad('Tell us what you want and where to reach you');
+    await env.DB.prepare('INSERT INTO requests (q, email) VALUES (?,?)').bind(q, body.email).run();
+    return json({ ok: true });
+  },
+
+  'GET admin': async (env, req) => {
+    if (!env.ADMIN_KEY || req.headers.get('x-admin-key') !== env.ADMIN_KEY) return bad('Not allowed', 401);
+    const all = async (sql) => (await env.DB.prepare(sql).all()).results;
+    return json({
+      orders: await all('SELECT * FROM orders ORDER BY id DESC LIMIT 200'),
+      waitlist: await all('SELECT w.*, p.title FROM waitlist w JOIN products p ON p.id = w.product_id ORDER BY w.id DESC LIMIT 200'),
+      requests: await all('SELECT * FROM requests ORDER BY id DESC LIMIT 200'),
+      searches: await all("SELECT q, count(*) AS times, min(results) AS fewest_results FROM searches WHERE created_at > datetime('now','-30 day') GROUP BY q ORDER BY times DESC LIMIT 50"),
+      subscribers: await all('SELECT * FROM subscribers ORDER BY created_at DESC LIMIT 500'),
+      auto_listed: await all('SELECT slug, title, price_cents, created_at FROM products WHERE auto = 1 ORDER BY id DESC LIMIT 50'),
+    });
+  },
+
+  // Called on a schedule. Re-checks stock and prices, then looks for new items: first what people searched for and did not find.
+  'POST cron': async (env, req) => {
+    if (!env.CRON_KEY || req.headers.get('x-cron-key') !== env.CRON_KEY) return bad('Not allowed', 401);
+    const stale = (await withSupplier(env, "p.status != 'hidden' ORDER BY p.checked_at LIMIT 25").all()).results;
+    const checks = await Promise.all(stale.map((p) => recheck(env, p)));
+    const unmet = (await env.DB.prepare("SELECT q FROM searches WHERE results < 3 AND created_at > datetime('now','-7 day') GROUP BY q ORDER BY count(*) DESC LIMIT 4").all()).results.map((r) => r.q);
+    const open = (await env.DB.prepare("SELECT q FROM requests WHERE status='open' ORDER BY id LIMIT 3").all()).results.map((r) => r.q);
+    const standing = STANDING_TERMS[Math.floor(Date.now() / 36e5) % STANDING_TERMS.length];
+    const added = [];
+    for (const term of [...new Set([...open, ...unmet, standing])]) if (!BLOCK.test(term)) added.push(...await sourceTerm(env, term, 3));
+    return json({ rechecked: checks.length, unreachable: checks.filter((c) => !c.known).length, added });
+  },
+};
+
+export async function onRequest({ request, env, params }) {
+  const url = new URL(request.url), name = (params.route || []).join('/');
+  const handler = routes[`${request.method} ${name}`];
+  if (!handler) return bad('Not found', 404);
+  let body = {};
+  if (request.method === 'POST' && name !== 'stripe-webhook' && name !== 'cron') {
+    try { body = await request.json(); } catch { return bad('Send JSON'); }
+    if (body.website) return json({ ok: true }); // hidden field only bots fill in
+  }
+  try { return await handler(env, request, url, body); }
+  catch (e) { console.error(name, e); return bad('Something went wrong on our side', 500); }
+}

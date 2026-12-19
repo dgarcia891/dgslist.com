@@ -1,0 +1,11 @@
+name: Find new gear and re-check stock
+on:
+  schedule:
+    - cron: "17 */3 * * *"
+  workflow_dispatch:
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ask the store to re-check stock and look for new items
+        run: curl -fsS -X POST "${{ secrets.SITE_URL }}/api/cron" -H "x-cron-key: ${{ secrets.CRON_KEY }}"

@@ -1,0 +1,14 @@
+name = "dgslist-store"
+compatibility_date = "2026-11-01"
+pages_build_output_dir = "public"
+
+[vars]
+MARKUP = "0.15"
+SHIP_FLAT_CENTS = "995"
+SHIP_FREE_OVER_CENTS = "25000"
+MIN_COST_CENTS = "4000"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "dgslist-store"
+database_id = "REPLACE_AT_SETUP"
