@@ -157,6 +157,7 @@ const routes = {
   'GET catalog': async (env) => { await ensureSeed(env); return json({ products: (await env.DB.prepare(`SELECT ${PUBLIC} FROM products WHERE status != 'hidden' ORDER BY created_at DESC, id`).all()).results, live: true }); },
 
   'GET diag': async (env, req, url) => {
+    if (url.searchParams.get('v')) { try { return await routes['POST verify'](env, req, url, { id: Number(url.searchParams.get('v')) }); } catch (e) { return json({ error: String(e), stack: String(e.stack).slice(0, 400) }); } }
     const out = [];
     for (const p of (await withSupplier(env, 'p.id IN (' + url.searchParams.get('ids').split(',').map(Number).join(',') + ')').all()).results) {
       try { const r = await recheck(env, p); out.push({ id: p.id, known: r.known, available: r.available, cost: r.cost_cents, price: r.product?.price_cents }); }
