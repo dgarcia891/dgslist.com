@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # End-to-end check of the store backend against a mock supplier. Usage: bash test/run.sh
 set -u; cd "$(dirname "$0")/.."; export NO_PROXY=127.0.0.1,localhost WRANGLER_SEND_METRICS=false CI=1
+# The AI binding needs a Cloudflare login, so tests run without it (descriptions fall back to plain text).
+cp wrangler.toml /tmp/wrangler.toml.keep; trap 'cp /tmp/wrangler.toml.keep wrangler.toml' EXIT; sed -i '/^\[ai\]/,$d' wrangler.toml
 rm -rf .wrangler; node test/mock-supplier.mjs & M=$!
 npx wrangler d1 migrations apply dgslist-store --local >/dev/null 2>&1 || { echo "migrations failed"; kill $M; exit 1; }
 npx wrangler d1 execute dgslist-store --local --command "UPDATE suppliers SET base_url='http://127.0.0.1:9911'; UPDATE suppliers SET active=0 WHERE id!='ns'; UPDATE products SET handle='down' WHERE slug LIKE 'lifestraw%';" >/dev/null 2>&1
@@ -34,8 +36,11 @@ t "blocked search term not sourced"   "$(get "$B/search?q=pistol" )" '"products"
 t "verified item gets supplier photo"  "$(get $B/catalog | grep -o 'https://cdn.example.test/p/basecharge-600-portable-power-station.jpg?v=1&width=900' | head -1)" 'width=900'
 t "sourced item gets supplier photo"   "$S" 'https://cdn.example.test/lantern.jpg?width=900'
 t "request saves"                     "$(post request '{"q":"geiger counter","email":"r@b.co"}')" '"ok":true'
+t "contact message saves"            "$(post contact '{"email":"c@b.co","message":"Where is my order?"}')" '"ok":true'
+t "contact rejects empty message"    "$(post contact '{"email":"c@b.co","message":""}')" 'short message'
 t "admin refuses wrong key"           "$(get -H 'x-admin-key: no' $B/admin)" 'Not allowed'
 A=$(get -H 'x-admin-key: a' $B/admin)
+t "admin shows the message"          "$A" 'Where is my order'
 t "admin shows the order"             "$A" '"status":"reserved"'
 t "admin shows supplier link"         "$A" 'http://127.0.0.1:9911/products/14-day-emergency-food-kit'
 t "cron refuses wrong key"            "$(post cron '' -H 'x-cron-key: no')" 'Not allowed'

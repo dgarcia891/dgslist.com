@@ -17,5 +17,5 @@ seed.products.forEach((p, i) => {
 });
 fs.writeFileSync('migrations/0002_seed.sql', sql);
 fs.writeFileSync('public/catalog.json', JSON.stringify({ products: out, snapshot: seed.checked }));
-fs.writeFileSync('public/content.json', JSON.stringify({ categories: seed.categories, guides: seed.guides }));
+fs.writeFileSync('public/content.json', JSON.stringify({ categories: seed.categories, guides: seed.guides, pages: seed.pages }));
 console.log(`${out.length} products, ${seed.suppliers.length} suppliers`);

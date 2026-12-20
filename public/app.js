@@ -4,7 +4,7 @@ const $ = (s, el = document) => el.querySelector(s);
 const main = $('#main'), dlg = $('#dlg');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = (c) => '$' + (c / 100).toLocaleString('en-US', { minimumFractionDigits: c % 100 ? 2 : 0, maximumFractionDigits: 2 });
-const state = { products: [], categories: [], guides: [], live: false };
+const state = { products: [], categories: [], guides: [], pages: [], live: false };
 
 const ICONS = {
   power: '<path d="M13 2 5 14h6l-1 8 8-12h-6z"/>',
@@ -134,6 +134,12 @@ const views = {
     main.innerHTML = `<div class="page guide"><p class="crumb"><a href="#/guides">Guides</a></p><h1>${esc(g.title)}</h1><p class="note"></p>${g.body.map((t) => `<p>${esc(t)}</p>`).join('')}${signup()}</div>`;
     wire('sub', 'subscribe', () => ({}), 'You are on the list.');
   },
+  i(slug) {
+    const pg = (state.pages || []).find((x) => x.slug === slug); if (!pg) return views.missing();
+    const form = slug === 'contact' ? `<div class="signup" style="margin-top:8px"><div><h2>Send a message</h2><p>We reply by email.</p></div>${captureForm('msg', 'Send message', '<label class="sr" for="msg-b">Your message</label><textarea id="msg-b" name="message" rows="5" placeholder="How can we help?" required></textarea>')}</div>` : '';
+    main.innerHTML = `<div class="page guide"><h1>${esc(pg.title)}</h1><p class="note"></p>${pg.body.map((t) => `<p>${esc(t)}</p>`).join('')}${form}</div>`;
+    wire('msg', 'contact', () => ({}), 'Sent. We will reply by email.');
+  },
   thanks(id) { main.innerHTML = `<div class="page"><h1>Order ${esc(id)} received</h1><p class="note">Thank you. We are placing it with the supplier now and will email tracking as soon as it ships.</p><div class="cta"><a class="btn" href="#/">Back to the store</a></div></div>`; },
   missing() { main.innerHTML = `<div class="page"><h1>That page is not here</h1><p class="note">Search for what you want. If we do not carry it, we go and look for it.</p><div class="cta"><a class="btn" href="#/">Back to the store</a></div></div>`; },
   async admin() {
@@ -146,7 +152,7 @@ const views = {
     try {
       const d = await api('admin', null, { 'x-admin-key': key });
       const table = (name, list) => `<h2 style="margin:24px 0 8px">${name} (${list.length})</h2>${list.length ? `<div class="scroll"><table><tr>${Object.keys(list[0]).map((k) => `<th>${esc(k)}</th>`).join('')}</tr>${list.map((r) => `<tr>${Object.entries(r).map(([k, v]) => `<td>${k.endsWith('_cents') ? money(v) : k === 'source_url' ? `<a href="${esc(v)}" rel="noopener" target="_blank">Order at supplier</a>` : esc(v)}</td>`).join('')}</tr>`).join('')}</table></div>` : '<p class="note">None yet.</p>'}`;
-      main.innerHTML = `<div class="page"><h1>Owner view</h1>${table('Orders', d.orders)}${table('Waiting for sold-out items', d.waitlist)}${table('Requests', d.requests)}${table('What people search for', d.searches)}${table('Listed automatically', d.auto_listed)}${table('Email list', d.subscribers)}</div>`;
+      main.innerHTML = `<div class="page"><h1>Owner view</h1>${table('Orders', d.orders)}${table('Waiting for sold-out items', d.waitlist)}${table('Requests', d.requests)}${table('Messages', d.messages)}${table('What people search for', d.searches)}${table('Listed automatically', d.auto_listed)}${table('Email list', d.subscribers)}</div>`;
     } catch (e) { sessionStorage.removeItem('k'); main.innerHTML = `<div class="page"><h1>Owner sign-in</h1><p class="msg err">${esc(e.message)}</p><div class="cta"><a class="btn ghost" href="#/admin">Try again</a></div></div>`; }
   },
 };

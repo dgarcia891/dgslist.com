@@ -114,8 +114,8 @@ main:focus{outline:0}
 .cta .btn{width:auto}
 .btn[disabled]{opacity:.55;cursor:wait}
 form.cap{display:grid;gap:10px;position:relative}
-form.cap input{border:1px solid var(--line);border-radius:4px;padding:13px 14px;background:var(--bg);color:var(--text);width:100%}
-form.cap input:focus{outline:0;border-color:var(--blaze)}
+form.cap input,form.cap textarea{border:1px solid var(--line);border-radius:4px;padding:13px 14px;background:var(--bg);color:var(--text);width:100%;font:inherit;resize:vertical}
+form.cap input:focus,form.cap textarea:focus{outline:0;border-color:var(--blaze)}
 form.cap .trap{position:absolute;left:-9999px}
 .msg{font-weight:600;min-height:1.2em}.msg.err{color:#ff8f6b}
 

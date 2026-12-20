@@ -1,55 +1,541 @@
 {
-"checked":"2026-12-19",
-"suppliers":[
-["ns","Nutrient Survival","https://nutrientsurvival.com"],["usc","Uncharted Supply Co","https://unchartedsupplyco.com"],
-["mos","MOS Equipment","https://mosequipment.com"],["mm","My Medic","https://mymedic.com"],["grayl","Grayl","https://grayl.com"],
-["ls","LifeStraw","https://lifestraw.com"],["mid","Midland","https://midlandusa.com"],["bio","BioLite","https://www.bioliteenergy.com"],
-["jack","Jackery","https://www.jackery.com"],["pd","Prepper Disk","https://www.prepperdisk.com"],["mk","Maker Shed","https://www.makershed.com"],
-["mps","My Patriot Supply","https://www.mypatriotsupply.com"]],
-"products":[
-{"s":"bio","h":"basecharge-600-portable-power-station","t":"BioLite BaseCharge 600+","b":"BioLite","c":"power","cost":399,"a":1,"blurb":"A power station sized for an apartment closet.","d":"Runs the things an outage takes first: phones, a router, a lamp, a laptop. It recharges from the wall or from a solar panel, so a long outage does not end when the battery does.","w":"Data centers are now the grid's hungriest customers. When supply is tight, homes are the easiest load to shed."},
-{"s":"bio","h":"backup-core-refrigerator-backup-battery","t":"BioLite Backup Core","b":"BioLite","c":"power","cost":1999,"a":1,"blurb":"A battery that sits behind your fridge and takes over when the power drops.","d":"It lives between the wall and the appliance and switches on by itself, so the food you already own survives the outage. No generator, no fuel, no extension cords across the kitchen.","w":"A full fridge is the largest food reserve most city homes have. It is also the first thing an outage spoils."},
-{"s":"jack","h":"jackery-homepower-2000-plus-v2-4kwh","t":"Jackery HomePower 2000 Plus v2 (4kWh)","b":"Jackery","c":"power","cost":1839,"a":1,"blurb":"Four kilowatt-hours of home backup on wheels.","d":"Enough stored energy to carry a household's essentials through a multi-day outage, in a unit you can roll to another room or load into a car. Add solar panels and it refills itself.","w":"Energy you store yourself is the one supply nobody can reprice while you sleep."},
-{"s":"jack","h":"jackery-homepower-1000-plus-v2-red-cross-edition","t":"Jackery HomePower 1000 Plus v2, Red Cross Edition","b":"Jackery","c":"power","cost":749,"a":1,"blurb":"Mid-size home backup, built with the Red Cross.","d":"The middle of the range: enough to keep communications, lights and small appliances going, light enough for one person to carry down the stairs.","w":"The first rule of any outage is to stay reachable. That takes power."},
-{"s":"pd","h":"sunjack-15-watt-etfe-foldable-portable-solar-panel-charger-with-10000mah-power-bank-battery","t":"SunJack Foldable Solar Charger with Power Bank","b":"SunJack","c":"power","cost":59.99,"a":1,"blurb":"A solar panel that folds to the size of a paperback.","d":"Hang it in a window or off a pack and it fills the included power bank, which then fills your phone. The cheapest way to stop depending on a working outlet.","w":"A phone with no charge is a brick. This keeps one alive from a balcony."},
-{"s":"grayl","h":"24oz-geopress-purifier-black-camo","t":"Grayl GeoPress Purifier, 24 oz","b":"Grayl","c":"water","cost":99.95,"a":1,"blurb":"Fill, press for eight seconds, drink.","d":"A bottle that purifies as you press it, removing viruses, bacteria and protozoa along with particulates and chemicals. One cartridge handles about 65 gallons. No pumping, no waiting, no tablets.","w":"City water depends on pumps, treatment plants and the software that runs them. This bottle depends on your hands."},
-{"s":"grayl","h":"24oz-geopress-ti-purifier-covert-black","t":"Grayl GeoPress Ti Purifier, 24 oz","b":"Grayl","c":"water","cost":219.95,"a":1,"blurb":"The same purifier in titanium, so you can boil in it too.","d":"The GeoPress press-to-purify system with a titanium outer cup that goes straight on a stove. One object that both purifies and cooks earns its space in a small bag.","w":"When space is the limit, gear that does two jobs is worth twice the shelf."},
-{"s":"ls","h":"lifestraw-family-emergency-water-filter","t":"LifeStraw Family","b":"LifeStraw","c":"water","cost":69.09,"a":1,"blurb":"Gravity-fed water purification for a whole household.","d":"Pour water in the top, hang it up, and gravity does the work. Built for families and groups rather than one hiker, with no power and no pumping.","w":"A household drinks gallons a day. Personal straws do not scale to a family. This does."},
-{"s":"ns","h":"14-day-emergency-food-kit","t":"Nutrient Survival 14-Day Emergency Food Kit","b":"Nutrient Survival","c":"food","cost":269.99,"a":1,"blurb":"Two weeks of food for one adult, or three days for a family of four.","d":"Six #10 cans, 110 servings, 20,240 calories and 77 grams of protein a day, with a shelf life of up to 25 years. Just add water. The supplier currently quotes 4 to 6 weeks to ship.","w":"Grocery stores hold days of stock, not weeks, and restocking runs on automated logistics. A pantry is a buffer against someone else's outage."},
-{"s":"ns","h":"30-day-emergency-food-kit","t":"Nutrient Survival 30-Day Emergency Food Kit","b":"Nutrient Survival","c":"food","cost":499.99,"a":1,"blurb":"A month of complete nutrition in twelve cans.","d":"Twelve #10 cans and 220 servings built around protein and essential nutrients rather than filler carbs. Stack them in a closet and stop thinking about it.","w":"Thirty days is the line between riding out a disruption and being caught in it."},
-{"s":"ns","h":"blackout-basics-bucket","t":"Nutrient Survival Blackout Basics Bucket","b":"Nutrient Survival","c":"food","cost":229.99,"a":1,"blurb":"A grab-and-store bucket for the first days of a blackout.","d":"A sealed bucket of long-life staples you can carry with one hand. A sensible first purchase if you have no reserve at all.","w":"Start with the outage you are most likely to see: a few dark days."},
-{"s":"usc","h":"14-day-emergency-food-reserve","t":"Uncharted 14-Day Emergency Food Reserve","b":"Uncharted Supply Co","c":"food","cost":750,"a":1,"blurb":"A premium two-week reserve from the makers of the Seventy2.","d":"Uncharted's own long-term food supply, built to sit beside their survival systems. For people who want the reserve handled in one order.","w":"A reserve only counts if it is already in your home."},
-{"s":"ns","h":"7-day-high-protein-emergency-food-bucket","t":"Nutrient Survival 7-Day High Protein Bucket","b":"Nutrient Survival","c":"food","cost":129.99,"a":0,"blurb":"One week of high-protein meals in a single bucket.","d":"A week of food for one person in a stackable bucket. Leave your email and we will tell you when the supplier has it again.","w":"Protein is the first thing emergency rations cut. This kit keeps it."},
-{"s":"mps","h":"2-week-food-supply-70","t":"My Patriot Supply 2-Week Emergency Food Supply","b":"My Patriot Supply","c":"food","cost":147.95,"a":0,"blurb":"2,000 calories a day for fourteen days.","d":"A two-week kit built to a full 2,000 calories a day, prepared with water and heat. Currently sold out at the supplier.","w":"Most kits quietly assume 1,200 calories a day. This one does not."},
-{"s":"usc","h":"garmin-inreach-messenger-plus","t":"Garmin inReach Messenger Plus","b":"Garmin","c":"comms","cost":299.99,"a":1,"blurb":"Text and call for help by satellite when cell towers are down.","d":"A pocket satellite communicator for two-way messages and SOS anywhere with a view of the sky. It needs a Garmin satellite subscription to work.","w":"Cell networks fail in exactly the moments you need them. Satellites do not care what happened to the tower."},
-{"s":"usc","h":"garmin-inreach-mini-3","t":"Garmin inReach Mini 3","b":"Garmin","c":"comms","cost":349.99,"a":1,"blurb":"The smallest way to stay reachable off the grid.","d":"Two-way satellite messaging and SOS in a device that clips to a strap. Requires a Garmin satellite subscription.","w":"If you are leaving the city in a hurry, someone should be able to find you."},
-{"s":"mid","h":"wr400-deluxe-noaa-weather-alert-radio","t":"Midland WR400 Weather Alert Radio","b":"Midland","c":"comms","cost":109.99,"a":1,"blurb":"A bedside radio that wakes you when an alert is issued.","d":"Receives NOAA weather and emergency broadcasts directly over the air. No app, no account, no feed deciding what you see.","w":"Official broadcast is the one channel that cannot be flooded with synthetic noise."},
-{"s":"mid","h":"mxt275-micromobile-gmrs-two-way-radio","t":"Midland MXT275 MicroMobile GMRS Radio","b":"Midland","c":"comms","cost":199.99,"a":1,"blurb":"A 15-watt two-way radio for your vehicle.","d":"Car-to-car and car-to-home voice with no network in between. GMRS use in the US requires an FCC licence, which covers your household and has no exam.","w":"A family that can talk without a carrier can coordinate when carriers are down."},
-{"s":"mid","h":"er310pro-portable-emergency-crank-radio-with-power-bank","t":"Midland ER310PRO Emergency Crank Radio","b":"Midland","c":"comms","cost":109.99,"a":0,"blurb":"A crank radio that also charges your phone.","d":"Hand crank, solar and battery power, with a built-in power bank. Sold out at the supplier right now.","w":"The radio that works when every battery in the house is flat."},
-{"s":"mk","h":"t1000-e-meshtastic-radio","t":"SenseCAP T1000-E Meshtastic Radio","b":"Seeed Studio","c":"comms","cost":42.99,"a":0,"blurb":"A card-sized radio for texting with no cell service at all.","d":"Pairs with your phone and passes encrypted text messages from device to device over long-range radio. No carrier and no internet. Sold out at the supplier right now.","w":"Mesh radios form a network out of the people who carry them. Nobody can switch it off centrally."},
-{"s":"mos","h":"mission-darkness-non-window-faraday-bag-for-laptops","t":"Mission Darkness Faraday Bag for Laptops","b":"Mission Darkness","c":"signal","cost":90,"a":1,"blurb":"Seal a laptop inside and nothing gets in or out.","d":"Blocks Wi-Fi, cellular, Bluetooth and GPS when rolled shut. Large enough for a laptop or a stack of drives and phones. The same bags are used to protect digital evidence.","w":"Devices report where you are and listen for instructions. This is the off switch they do not have."},
-{"s":"mos","h":"mission-darkness-freeroam-faraday-backpack","t":"Mission Darkness FreeRoam Faraday Backpack","b":"Mission Darkness","c":"signal","cost":195,"a":1,"blurb":"An everyday backpack with a signal-blocking compartment.","d":"Looks like a commuter bag. Inside, a shielded compartment takes a laptop and phones off every network until you take them out.","w":"Privacy you have to remember to switch on gets forgotten. Privacy built into your bag does not."},
-{"s":"mos","h":"mission-darkness-dry-shield-faraday-backpack-40l","t":"Mission Darkness Dry Shield Faraday Backpack 40L","b":"Mission Darkness","c":"signal","cost":297,"a":1,"blurb":"Waterproof and signal-proof, forty litres.","d":"A dry bag and a faraday enclosure in one pack. Electronics inside are shielded from water and from every wireless signal.","w":"The electronics you are counting on later need to survive what comes first."},
-{"s":"pd","h":"prepper-disk-premium-over-512gb-of-survival-content","t":"Prepper Disk Premium, 512GB","b":"Prepper Disk","c":"knowledge","cost":297,"a":1,"blurb":"All of Wikipedia, maps and medical guides on a private hotspot that needs no internet.","d":"Plug it in and up to 20 phones or laptops can search the complete English Wikipedia, street maps, repair guides and medical references over its own Wi-Fi. Nothing leaves the room and nothing needs a connection.","w":"If answers only come from a handful of AI services, a copy of human knowledge you own outright becomes the scarce thing."},
-{"s":"pd","h":"premium-software-on-pre-loaded-sd-card","t":"Prepper Disk Premium Software on SD Card","b":"Prepper Disk","c":"knowledge","cost":169,"a":1,"blurb":"The same offline library, for a Raspberry Pi you already own.","d":"The Prepper Disk Premium content on a pre-loaded card. Bring your own Raspberry Pi and you have the offline library for less.","w":"Knowledge kept offline cannot be edited, paywalled or taken down."},
-{"s":"mm","h":"myfak-firstaidkit","t":"My Medic MyFAK First Aid Kit","b":"My Medic","c":"medical","cost":144.45,"a":1,"blurb":"A serious first aid kit for two or three people.","d":"More than 115 supplies in fold-out pages, so you can find what you need with shaking hands. Sized for a household, a car or a pack.","w":"When emergency rooms are overwhelmed, the first hour is yours to handle."},
-{"s":"mm","h":"home-bundle","t":"My Medic Home Bundle","b":"My Medic","c":"medical","cost":178.33,"a":1,"blurb":"First aid for the whole home in one order.","d":"My Medic's bundle for stocking a house properly, instead of the half-empty box under the sink.","w":"Most home injuries are handled at home. Stock for that."},
-{"s":"mm","h":"truck-bundle","t":"My Medic Truck Bundle","b":"My Medic","c":"medical","cost":268.38,"a":0,"blurb":"Trauma and first aid supplies set up for a vehicle.","d":"A vehicle-ready bundle. Sold out at the supplier right now.","w":"Your car is where you are most likely to be first on scene."},
-{"s":"usc","h":"the-seventy2-pro","t":"Uncharted Seventy2.0 Pro Survival System","b":"Uncharted Supply Co","c":"kits","cost":689,"a":1,"blurb":"Seventy-two hours of gear for two people, packed and labelled.","d":"More than 60 professional-grade tools in a waterproof pack, organised so you can use them without thinking. This is a preorder at the supplier: expect several weeks before it ships.","w":"If you buy one thing, buy the bag that is already packed."}
+"checked": "2026-12-19",
+"suppliers": [
+[
+"ns",
+"Nutrient Survival",
+"https://nutrientsurvival.com"
 ],
-"categories":[
-["power","Power","Electricity you store and make yourself."],
-["water","Water","Clean water without the tap."],
-["food","Food","Reserves that keep for decades."],
-["comms","Communication","Reach people without a carrier."],
-["signal","Signal privacy","Take devices off every network."],
-["knowledge","Offline knowledge","Human knowledge you own outright."],
-["medical","Medical","Handle the first hour yourself."],
-["kits","Ready kits","Packed, labelled, ready to carry."]],
-"guides":[
-{"slug":"first-72-hours","title":"The first 72 hours in an apartment","body":["Most disruptions resolve within three days. Plan for those three days first and everything after gets easier.","Water comes first: one gallon per person per day. Fill containers the moment something looks wrong, while the pressure is still there.","Then power for communication. A charged power bank and a radio matter more than lights.","Then food you can eat cold. Save the cooking for day two, when you know how long this will last.","Write your plan on paper. A plan stored on a phone is a plan that needs a battery."]},
-{"slug":"why-ai-changes-prep","title":"What the age of AI changes about being prepared","body":["Old-style preparedness planned for storms and earthquakes. Those still happen. What is new is how much of daily life now runs through a few automated systems.","Electricity is contested: data centers compete with homes for the same supply. Stored power becomes more valuable every year.","Information is harder to trust: when anything can be generated, a reference you hold offline is worth more than a search result.","Privacy takes effort: devices are always listening for a network. Being able to go silent on purpose is a skill and a piece of equipment.","None of this calls for panic. It calls for a short list of things you own that keep working when the automated version does not."]},
-{"slug":"offline-library","title":"Build an offline library in one weekend","body":["Pick a device that serves files over its own Wi-Fi, so every phone in the house can read from it.","Load the references you would actually search for: an encyclopedia, street maps of your region, a first aid manual, repair guides for what you own.","Add your own documents: IDs, insurance, prescriptions, contacts. Scan them now.","Store it in a signal-blocking bag with a small battery. Test it twice a year."]},
-{"slug":"talk-without-carriers","title":"How to stay in touch when cell service is down","body":["Agree on a meeting place and a check-in time before you need them. This costs nothing and solves most of the problem.","For the same neighbourhood, mesh radios pass text from device to device with no network.","For the same region, GMRS radios carry voice for miles. The US licence covers your whole household.","For anywhere, a satellite messenger reaches people from any place with open sky.","Keep one broadcast radio for official alerts. It is the channel hardest to fake."]}
+[
+"usc",
+"Uncharted Supply Co",
+"https://unchartedsupplyco.com"
+],
+[
+"mos",
+"MOS Equipment",
+"https://mosequipment.com"
+],
+[
+"mm",
+"My Medic",
+"https://mymedic.com"
+],
+[
+"grayl",
+"Grayl",
+"https://grayl.com"
+],
+[
+"ls",
+"LifeStraw",
+"https://lifestraw.com"
+],
+[
+"mid",
+"Midland",
+"https://midlandusa.com"
+],
+[
+"bio",
+"BioLite",
+"https://www.bioliteenergy.com"
+],
+[
+"jack",
+"Jackery",
+"https://www.jackery.com"
+],
+[
+"pd",
+"Prepper Disk",
+"https://www.prepperdisk.com"
+],
+[
+"mk",
+"Maker Shed",
+"https://www.makershed.com"
+],
+[
+"mps",
+"My Patriot Supply",
+"https://www.mypatriotsupply.com"
+]
+],
+"products": [
+{
+"s": "bio",
+"h": "basecharge-600-portable-power-station",
+"t": "BioLite BaseCharge 600+",
+"b": "BioLite",
+"c": "power",
+"cost": 399,
+"a": 1,
+"blurb": "A power station sized for an apartment closet.",
+"d": "Runs the things an outage takes first: phones, a router, a lamp, a laptop. It recharges from the wall or from a solar panel, so a long outage does not end when the battery does.",
+"w": "Data centers are now the grid's hungriest customers. When supply is tight, homes are the easiest load to shed."
+},
+{
+"s": "bio",
+"h": "backup-core-refrigerator-backup-battery",
+"t": "BioLite Backup Core",
+"b": "BioLite",
+"c": "power",
+"cost": 1999,
+"a": 1,
+"blurb": "A battery that sits behind your fridge and takes over when the power drops.",
+"d": "It lives between the wall and the appliance and switches on by itself, so the food you already own survives the outage. No generator, no fuel, no extension cords across the kitchen.",
+"w": "A full fridge is the largest food reserve most city homes have. It is also the first thing an outage spoils."
+},
+{
+"s": "jack",
+"h": "jackery-homepower-2000-plus-v2-4kwh",
+"t": "Jackery HomePower 2000 Plus v2 (4kWh)",
+"b": "Jackery",
+"c": "power",
+"cost": 1839,
+"a": 1,
+"blurb": "Four kilowatt-hours of home backup on wheels.",
+"d": "Enough stored energy to carry a household's essentials through a multi-day outage, in a unit you can roll to another room or load into a car. Add solar panels and it refills itself.",
+"w": "Energy you store yourself is the one supply nobody can reprice while you sleep."
+},
+{
+"s": "jack",
+"h": "jackery-homepower-1000-plus-v2-red-cross-edition",
+"t": "Jackery HomePower 1000 Plus v2, Red Cross Edition",
+"b": "Jackery",
+"c": "power",
+"cost": 749,
+"a": 1,
+"blurb": "Mid-size home backup, built with the Red Cross.",
+"d": "The middle of the range: enough to keep communications, lights and small appliances going, light enough for one person to carry down the stairs.",
+"w": "The first rule of any outage is to stay reachable. That takes power."
+},
+{
+"s": "pd",
+"h": "sunjack-15-watt-etfe-foldable-portable-solar-panel-charger-with-10000mah-power-bank-battery",
+"t": "SunJack Foldable Solar Charger with Power Bank",
+"b": "SunJack",
+"c": "power",
+"cost": 59.99,
+"a": 1,
+"blurb": "A solar panel that folds to the size of a paperback.",
+"d": "Hang it in a window or off a pack and it fills the included power bank, which then fills your phone. The cheapest way to stop depending on a working outlet.",
+"w": "A phone with no charge is a brick. This keeps one alive from a balcony."
+},
+{
+"s": "grayl",
+"h": "24oz-geopress-purifier-black-camo",
+"t": "Grayl GeoPress Purifier, 24 oz",
+"b": "Grayl",
+"c": "water",
+"cost": 99.95,
+"a": 1,
+"blurb": "Fill, press for eight seconds, drink.",
+"d": "A bottle that purifies as you press it, removing viruses, bacteria and protozoa along with particulates and chemicals. One cartridge handles about 65 gallons. No pumping, no waiting, no tablets.",
+"w": "City water depends on pumps, treatment plants and the software that runs them. This bottle depends on your hands."
+},
+{
+"s": "grayl",
+"h": "24oz-geopress-ti-purifier-covert-black",
+"t": "Grayl GeoPress Ti Purifier, 24 oz",
+"b": "Grayl",
+"c": "water",
+"cost": 219.95,
+"a": 1,
+"blurb": "The same purifier in titanium, so you can boil in it too.",
+"d": "The GeoPress press-to-purify system with a titanium outer cup that goes straight on a stove. One object that both purifies and cooks earns its space in a small bag.",
+"w": "When space is the limit, gear that does two jobs is worth twice the shelf."
+},
+{
+"s": "ls",
+"h": "lifestraw-family-emergency-water-filter",
+"t": "LifeStraw Family",
+"b": "LifeStraw",
+"c": "water",
+"cost": 69.09,
+"a": 1,
+"blurb": "Gravity-fed water purification for a whole household.",
+"d": "Pour water in the top, hang it up, and gravity does the work. Built for families and groups rather than one hiker, with no power and no pumping.",
+"w": "A household drinks gallons a day. Personal straws do not scale to a family. This does."
+},
+{
+"s": "ns",
+"h": "14-day-emergency-food-kit",
+"t": "Nutrient Survival 14-Day Emergency Food Kit",
+"b": "Nutrient Survival",
+"c": "food",
+"cost": 269.99,
+"a": 1,
+"blurb": "Two weeks of food for one adult, or three days for a family of four.",
+"d": "Six #10 cans, 110 servings, 20,240 calories and 77 grams of protein a day, with a shelf life of up to 25 years. Just add water. The supplier currently quotes 4 to 6 weeks to ship.",
+"w": "Grocery stores hold days of stock, not weeks, and restocking runs on automated logistics. A pantry is a buffer against someone else's outage."
+},
+{
+"s": "ns",
+"h": "30-day-emergency-food-kit",
+"t": "Nutrient Survival 30-Day Emergency Food Kit",
+"b": "Nutrient Survival",
+"c": "food",
+"cost": 499.99,
+"a": 1,
+"blurb": "A month of complete nutrition in twelve cans.",
+"d": "Twelve #10 cans and 220 servings built around protein and essential nutrients rather than filler carbs. Stack them in a closet and stop thinking about it.",
+"w": "Thirty days is the line between riding out a disruption and being caught in it."
+},
+{
+"s": "ns",
+"h": "blackout-basics-bucket",
+"t": "Nutrient Survival Blackout Basics Bucket",
+"b": "Nutrient Survival",
+"c": "food",
+"cost": 229.99,
+"a": 1,
+"blurb": "A grab-and-store bucket for the first days of a blackout.",
+"d": "A sealed bucket of long-life staples you can carry with one hand. A sensible first purchase if you have no reserve at all.",
+"w": "Start with the outage you are most likely to see: a few dark days."
+},
+{
+"s": "usc",
+"h": "14-day-emergency-food-reserve",
+"t": "Uncharted 14-Day Emergency Food Reserve",
+"b": "Uncharted Supply Co",
+"c": "food",
+"cost": 750,
+"a": 1,
+"blurb": "A premium two-week reserve from the makers of the Seventy2.",
+"d": "Uncharted's own long-term food supply, built to sit beside their survival systems. For people who want the reserve handled in one order.",
+"w": "A reserve only counts if it is already in your home."
+},
+{
+"s": "ns",
+"h": "7-day-high-protein-emergency-food-bucket",
+"t": "Nutrient Survival 7-Day High Protein Bucket",
+"b": "Nutrient Survival",
+"c": "food",
+"cost": 129.99,
+"a": 0,
+"blurb": "One week of high-protein meals in a single bucket.",
+"d": "A week of food for one person in a stackable bucket. Leave your email and we will tell you when the supplier has it again.",
+"w": "Protein is the first thing emergency rations cut. This kit keeps it."
+},
+{
+"s": "mps",
+"h": "2-week-food-supply-70",
+"t": "My Patriot Supply 2-Week Emergency Food Supply",
+"b": "My Patriot Supply",
+"c": "food",
+"cost": 147.95,
+"a": 0,
+"blurb": "2,000 calories a day for fourteen days.",
+"d": "A two-week kit built to a full 2,000 calories a day, prepared with water and heat. Currently sold out at the supplier.",
+"w": "Most kits quietly assume 1,200 calories a day. This one does not."
+},
+{
+"s": "usc",
+"h": "garmin-inreach-messenger-plus",
+"t": "Garmin inReach Messenger Plus",
+"b": "Garmin",
+"c": "comms",
+"cost": 299.99,
+"a": 1,
+"blurb": "Text and call for help by satellite when cell towers are down.",
+"d": "A pocket satellite communicator for two-way messages and SOS anywhere with a view of the sky. It needs a Garmin satellite subscription to work.",
+"w": "Cell networks fail in exactly the moments you need them. Satellites do not care what happened to the tower."
+},
+{
+"s": "usc",
+"h": "garmin-inreach-mini-3",
+"t": "Garmin inReach Mini 3",
+"b": "Garmin",
+"c": "comms",
+"cost": 349.99,
+"a": 1,
+"blurb": "The smallest way to stay reachable off the grid.",
+"d": "Two-way satellite messaging and SOS in a device that clips to a strap. Requires a Garmin satellite subscription.",
+"w": "If you are leaving the city in a hurry, someone should be able to find you."
+},
+{
+"s": "mid",
+"h": "wr400-deluxe-noaa-weather-alert-radio",
+"t": "Midland WR400 Weather Alert Radio",
+"b": "Midland",
+"c": "comms",
+"cost": 109.99,
+"a": 1,
+"blurb": "A bedside radio that wakes you when an alert is issued.",
+"d": "Receives NOAA weather and emergency broadcasts directly over the air. No app, no account, no feed deciding what you see.",
+"w": "Official broadcast is the one channel that cannot be flooded with synthetic noise."
+},
+{
+"s": "mid",
+"h": "mxt275-micromobile-gmrs-two-way-radio",
+"t": "Midland MXT275 MicroMobile GMRS Radio",
+"b": "Midland",
+"c": "comms",
+"cost": 199.99,
+"a": 1,
+"blurb": "A 15-watt two-way radio for your vehicle.",
+"d": "Car-to-car and car-to-home voice with no network in between. GMRS use in the US requires an FCC licence, which covers your household and has no exam.",
+"w": "A family that can talk without a carrier can coordinate when carriers are down."
+},
+{
+"s": "mid",
+"h": "er310pro-portable-emergency-crank-radio-with-power-bank",
+"t": "Midland ER310PRO Emergency Crank Radio",
+"b": "Midland",
+"c": "comms",
+"cost": 109.99,
+"a": 0,
+"blurb": "A crank radio that also charges your phone.",
+"d": "Hand crank, solar and battery power, with a built-in power bank. Sold out at the supplier right now.",
+"w": "The radio that works when every battery in the house is flat."
+},
+{
+"s": "mk",
+"h": "t1000-e-meshtastic-radio",
+"t": "SenseCAP T1000-E Meshtastic Radio",
+"b": "Seeed Studio",
+"c": "comms",
+"cost": 42.99,
+"a": 0,
+"blurb": "A card-sized radio for texting with no cell service at all.",
+"d": "Pairs with your phone and passes encrypted text messages from device to device over long-range radio. No carrier and no internet. Sold out at the supplier right now.",
+"w": "Mesh radios form a network out of the people who carry them. Nobody can switch it off centrally."
+},
+{
+"s": "mos",
+"h": "mission-darkness-non-window-faraday-bag-for-laptops",
+"t": "Mission Darkness Faraday Bag for Laptops",
+"b": "Mission Darkness",
+"c": "signal",
+"cost": 90,
+"a": 1,
+"blurb": "Seal a laptop inside and nothing gets in or out.",
+"d": "Blocks Wi-Fi, cellular, Bluetooth and GPS when rolled shut. Large enough for a laptop or a stack of drives and phones. The same bags are used to protect digital evidence.",
+"w": "Devices report where you are and listen for instructions. This is the off switch they do not have."
+},
+{
+"s": "mos",
+"h": "mission-darkness-freeroam-faraday-backpack",
+"t": "Mission Darkness FreeRoam Faraday Backpack",
+"b": "Mission Darkness",
+"c": "signal",
+"cost": 195,
+"a": 1,
+"blurb": "An everyday backpack with a signal-blocking compartment.",
+"d": "Looks like a commuter bag. Inside, a shielded compartment takes a laptop and phones off every network until you take them out.",
+"w": "Privacy you have to remember to switch on gets forgotten. Privacy built into your bag does not."
+},
+{
+"s": "mos",
+"h": "mission-darkness-dry-shield-faraday-backpack-40l",
+"t": "Mission Darkness Dry Shield Faraday Backpack 40L",
+"b": "Mission Darkness",
+"c": "signal",
+"cost": 297,
+"a": 1,
+"blurb": "Waterproof and signal-proof, forty litres.",
+"d": "A dry bag and a faraday enclosure in one pack. Electronics inside are shielded from water and from every wireless signal.",
+"w": "The electronics you are counting on later need to survive what comes first."
+},
+{
+"s": "pd",
+"h": "prepper-disk-premium-over-512gb-of-survival-content",
+"t": "Prepper Disk Premium, 512GB",
+"b": "Prepper Disk",
+"c": "knowledge",
+"cost": 297,
+"a": 1,
+"blurb": "All of Wikipedia, maps and medical guides on a private hotspot that needs no internet.",
+"d": "Plug it in and up to 20 phones or laptops can search the complete English Wikipedia, street maps, repair guides and medical references over its own Wi-Fi. Nothing leaves the room and nothing needs a connection.",
+"w": "If answers only come from a handful of AI services, a copy of human knowledge you own outright becomes the scarce thing."
+},
+{
+"s": "pd",
+"h": "premium-software-on-pre-loaded-sd-card",
+"t": "Prepper Disk Premium Software on SD Card",
+"b": "Prepper Disk",
+"c": "knowledge",
+"cost": 169,
+"a": 1,
+"blurb": "The same offline library, for a Raspberry Pi you already own.",
+"d": "The Prepper Disk Premium content on a pre-loaded card. Bring your own Raspberry Pi and you have the offline library for less.",
+"w": "Knowledge kept offline cannot be edited, paywalled or taken down."
+},
+{
+"s": "mm",
+"h": "myfak-firstaidkit",
+"t": "My Medic MyFAK First Aid Kit",
+"b": "My Medic",
+"c": "medical",
+"cost": 144.45,
+"a": 1,
+"blurb": "A serious first aid kit for two or three people.",
+"d": "More than 115 supplies in fold-out pages, so you can find what you need with shaking hands. Sized for a household, a car or a pack.",
+"w": "When emergency rooms are overwhelmed, the first hour is yours to handle."
+},
+{
+"s": "mm",
+"h": "home-bundle",
+"t": "My Medic Home Bundle",
+"b": "My Medic",
+"c": "medical",
+"cost": 178.33,
+"a": 1,
+"blurb": "First aid for the whole home in one order.",
+"d": "My Medic's bundle for stocking a house properly, instead of the half-empty box under the sink.",
+"w": "Most home injuries are handled at home. Stock for that."
+},
+{
+"s": "mm",
+"h": "truck-bundle",
+"t": "My Medic Truck Bundle",
+"b": "My Medic",
+"c": "medical",
+"cost": 268.38,
+"a": 0,
+"blurb": "Trauma and first aid supplies set up for a vehicle.",
+"d": "A vehicle-ready bundle. Sold out at the supplier right now.",
+"w": "Your car is where you are most likely to be first on scene."
+},
+{
+"s": "usc",
+"h": "the-seventy2-pro",
+"t": "Uncharted Seventy2.0 Pro Survival System",
+"b": "Uncharted Supply Co",
+"c": "kits",
+"cost": 689,
+"a": 1,
+"blurb": "Seventy-two hours of gear for two people, packed and labelled.",
+"d": "More than 60 professional-grade tools in a waterproof pack, organised so you can use them without thinking. This is a preorder at the supplier: expect several weeks before it ships.",
+"w": "If you buy one thing, buy the bag that is already packed."
+}
+],
+"categories": [
+[
+"power",
+"Power",
+"Electricity you store and make yourself."
+],
+[
+"water",
+"Water",
+"Clean water without the tap."
+],
+[
+"food",
+"Food",
+"Reserves that keep for decades."
+],
+[
+"comms",
+"Communication",
+"Reach people without a carrier."
+],
+[
+"signal",
+"Signal privacy",
+"Take devices off every network."
+],
+[
+"knowledge",
+"Offline knowledge",
+"Human knowledge you own outright."
+],
+[
+"medical",
+"Medical",
+"Handle the first hour yourself."
+],
+[
+"kits",
+"Ready kits",
+"Packed, labelled, ready to carry."
+]
+],
+"guides": [
+{
+"slug": "first-72-hours",
+"title": "The first 72 hours in an apartment",
+"body": [
+"Most disruptions resolve within three days. Plan for those three days first and everything after gets easier.",
+"Water comes first: one gallon per person per day. Fill containers the moment something looks wrong, while the pressure is still there.",
+"Then power for communication. A charged power bank and a radio matter more than lights.",
+"Then food you can eat cold. Save the cooking for day two, when you know how long this will last.",
+"Write your plan on paper. A plan stored on a phone is a plan that needs a battery."
+]
+},
+{
+"slug": "why-ai-changes-prep",
+"title": "What the age of AI changes about being prepared",
+"body": [
+"Old-style preparedness planned for storms and earthquakes. Those still happen. What is new is how much of daily life now runs through a few automated systems.",
+"Electricity is contested: data centers compete with homes for the same supply. Stored power becomes more valuable every year.",
+"Information is harder to trust: when anything can be generated, a reference you hold offline is worth more than a search result.",
+"Privacy takes effort: devices are always listening for a network. Being able to go silent on purpose is a skill and a piece of equipment.",
+"None of this calls for panic. It calls for a short list of things you own that keep working when the automated version does not."
+]
+},
+{
+"slug": "offline-library",
+"title": "Build an offline library in one weekend",
+"body": [
+"Pick a device that serves files over its own Wi-Fi, so every phone in the house can read from it.",
+"Load the references you would actually search for: an encyclopedia, street maps of your region, a first aid manual, repair guides for what you own.",
+"Add your own documents: IDs, insurance, prescriptions, contacts. Scan them now.",
+"Store it in a signal-blocking bag with a small battery. Test it twice a year."
+]
+},
+{
+"slug": "talk-without-carriers",
+"title": "How to stay in touch when cell service is down",
+"body": [
+"Agree on a meeting place and a check-in time before you need them. This costs nothing and solves most of the problem.",
+"For the same neighbourhood, mesh radios pass text from device to device with no network.",
+"For the same region, GMRS radios carry voice for miles. The US licence covers your whole household.",
+"For anywhere, a satellite messenger reaches people from any place with open sky.",
+"Keep one broadcast radio for official alerts. It is the channel hardest to fake."
+]
+}
+],
+"pages": [
+{
+"slug": "shipping",
+"title": "Shipping",
+"body": [
+"We hold no inventory. When you order, we buy the item from its maker or an authorised seller and they ship it straight to you.",
+"Before you pay, we confirm with that supplier that the item is in stock and what it costs. Shipping is shown before you pay.",
+"Delivery time is set by the supplier and differs by item. Where a supplier quotes a wait, such as a preorder, we say so on the product page. We email tracking as soon as the supplier provides it.",
+"We currently ship within the United States only."
+]
+},
+{
+"slug": "returns",
+"title": "Returns and refunds",
+"body": [
+"If something arrives damaged, wrong, or not as described, contact us and we will put it right with a replacement or a refund.",
+"For other returns, contact us first. Because items ship from their makers, a return goes back to that supplier and follows their return window and conditions. We will tell you what applies to your item and handle the paperwork.",
+"Food, water treatment and medical supplies that have been opened usually cannot be returned.",
+"Refunds go back to the payment method you used once the supplier confirms the return."
+]
+},
+{
+"slug": "privacy",
+"title": "Privacy",
+"body": [
+"We collect what we need to serve you: your name, email and delivery address when you order, your email when you join a waiting list or the email list, and what is typed into search so we know what to source next.",
+"We pass your name and delivery address to the supplier that ships your order. We do not sell your information or share it for advertising.",
+"Card payments are handled by our payment provider. We never see or store your card number.",
+"You can ask us to delete your information or take you off any list at any time through the contact page."
+]
+},
+{
+"slug": "contact",
+"title": "Contact",
+"body": [
+"Questions about an item, an order or a return? Send a message and we will reply by email."
+]
+}
 ]
 }

@@ -81,17 +81,36 @@ function guessCategory(text) {
   return 'kits';
 }
 
-async function describe(env, title, brand) {
-  const plain = { blurb: `${title}, sourced from ${brand}.`, description: `We found this at ${brand} and can order it for you. Stock and price are confirmed with the supplier before you pay.`, why: null };
+const plainText = (html) => String(html || '').replace(/<[^>]+>/g, ' ').replace(/&[a-z#0-9]+;/gi, ' ').replace(/\s+/g, ' ').trim().slice(0, 1500);
+const plainCopy = (title, brand) => ({ blurb: `${title}, sourced from ${brand}.`, description: `We found this at ${brand} and can order it for you. Stock and price are confirmed with the supplier before you pay.`, why: null });
+
+// Write the listing text. Facts come only from the supplier's own notes; without the AI binding the plain text is used.
+async function describe(env, title, brand, notes) {
+  const plain = { ...plainCopy(title, brand), written: false };
   if (!env.AI) return plain;
   try {
-    const out = await env.AI.run(env.AI_MODEL || '@cf/meta/llama-3.1-8b-instruct', { messages: [
-      { role: 'system', content: 'You write short, plain, honest product copy for a preparedness store. Never invent specifications or numbers. Reply as JSON with keys blurb (one sentence), description (two sentences), why (one sentence on why it matters when more of life is automated).' },
-      { role: 'user', content: `Product: ${title}. Brand: ${brand}.` }] });
-    const parsed = JSON.parse(String(out.response).match(/\{[\s\S]*\}/)[0]);
-    if (parsed.blurb && parsed.description) return { blurb: String(parsed.blurb), description: String(parsed.description), why: parsed.why ? String(parsed.why) : null };
-  } catch { /* fall through to the plain text */ }
+    const out = await env.AI.run(env.AI_MODEL || '@cf/meta/llama-3.3-70b-instruct-fp8-fast', { max_tokens: 320, messages: [
+      { role: 'system', content: 'You write product copy for a premium preparedness store for city households. Voice: plain, confident, specific, like a knowledgeable friend. Use only facts found in the supplier notes; never invent specifications, numbers or claims, and never copy the supplier wording. No hype words, no exclamation marks, no questions. Reply with JSON only: {"blurb": one sentence under 14 words saying what it does for the owner, not repeating the product name, "description": two or three sentences on what it is and how it is used, "why": one concrete sentence on why this particular item matters when power, networks and supply chains are increasingly automated}.' },
+      { role: 'user', content: `Product: ${title}. Brand: ${brand}. Supplier notes: ${notes || 'none given; keep it general and make no factual claims beyond the product name.'}` }] });
+    const parsed = typeof out.response === 'object' && out.response ? out.response : JSON.parse(String(out.response).match(/\{[\s\S]*\}/)[0]);
+    const clean = (v, max) => typeof v === 'string' && v.trim().length > 8 ? v.trim().slice(0, max) : null;
+    const blurb = clean(parsed.blurb, 160), description = clean(parsed.description, 700);
+    if (blurb && description) return { blurb, description, why: clean(parsed.why, 300), written: true };
+  } catch (e) { console.warn('description failed', title, String(e)); }
   return plain;
+}
+
+// Listings the store found by itself start with plain text (auto = 1); rewrite a few at a time (auto = 2 when done).
+async function writeUp(env, limit = 3) {
+  if (!env.AI) return 0;
+  const todo = (await withSupplier(env, "p.auto = 1 AND p.status != 'hidden' ORDER BY p.id LIMIT ?", limit).all()).results;
+  let done = 0;
+  for (const p of todo) {
+    const r = await getJson(`${sourceUrl(p.base_url, p.handle)}.js`);
+    const text = await describe(env, p.title, p.brand, r.ok ? plainText(r.data.description) : '');
+    if (text.written) { await env.DB.prepare('UPDATE products SET blurb=?, description=?, why=?, auto=2 WHERE id=?').bind(text.blurb, text.description, text.why, p.id).run(); done++; }
+  }
+  return done;
 }
 
 // Look for a term in every supplier's own search and list anything suitable that we do not carry yet.
@@ -100,7 +119,7 @@ async function sourceTerm(env, term, limit = 4) {
   const found = await Promise.all(suppliers.map(async (s) => {
     const r = await getJson(`${s.base_url}/search/suggest.json?q=${encodeURIComponent(term)}&resources[type]=product&resources[limit]=6`, 4500);
     const items = r.ok ? r.data?.resources?.results?.products || [] : [];
-    return items.map((it) => ({ supplier: s, handle: it.handle, title: String(it.title || '').replace(/[®™]/g, ''), brand: it.vendor || s.name, available: it.available !== false, cost: Math.round(parseFloat(it.price) * 100), image: photo(it.featured_image) || photo(it.image) }));
+    return items.map((it) => ({ supplier: s, handle: it.handle, title: String(it.title || '').replace(/[®™]/g, ''), brand: it.vendor || s.name, notes: plainText(it.body), available: it.available !== false, cost: Math.round(parseFloat(it.price) * 100), image: photo(it.featured_image) || photo(it.image) }));
   }));
   const added = [];
   for (const it of found.flat()) {
@@ -108,7 +127,7 @@ async function sourceTerm(env, term, limit = 4) {
     if (!it.handle || !it.available || !Number.isFinite(it.cost) || it.cost < num(env.MIN_COST_CENTS, 4000) || BLOCK.test(it.title)) continue;
     const exists = await env.DB.prepare('SELECT 1 FROM products WHERE supplier_id=? AND handle=?').bind(it.supplier.id, it.handle).first();
     if (exists) continue;
-    const text = await describe(env, it.title, it.brand);
+    const text = plainCopy(it.title, it.brand);
     const slug = `${slugify(it.title)}-${it.supplier.id}`;
     const res = await env.DB.prepare("INSERT OR IGNORE INTO products (slug,title,brand,category,supplier_id,handle,cost_cents,price_cents,status,blurb,description,why,image_url,image_tried,auto,checked_at) VALUES (?,?,?,?,?,?,?,?,'live',?,?,?,?,1,1,datetime('now'))")
       .bind(slug, it.title, it.brand, guessCategory(`${it.title} ${term}`), it.supplier.id, it.handle, it.cost, priceFor(env, it.cost), text.blurb, text.description, text.why, it.image).run();
@@ -169,10 +188,11 @@ async function ensureSeed(env) {
 }
 
 const routes = {
-  'GET catalog': async (env) => {
+  'GET catalog': async (env, req, url, body, ctx) => {
     await ensureSeed(env);
     const bare = (await withSupplier(env, "p.image_url IS NULL AND p.image_tried = 0 AND p.status != 'hidden' LIMIT 6").all()).results;
     await Promise.all(bare.map(async (p) => { const r = await recheck(env, p); if (!r.known) await env.DB.prepare('UPDATE products SET image_tried = 1 WHERE id = ?').bind(p.id).run(); }));
+    ctx.waitUntil(writeUp(env));
     return json({ products: (await env.DB.prepare(`SELECT ${PUBLIC} FROM products WHERE status != 'hidden' ORDER BY created_at DESC, id`).all()).results, live: true }); },
 
   'GET search': async (env, req, url) => {
@@ -245,6 +265,13 @@ const routes = {
     return json({ ok: true });
   },
 
+  'POST contact': async (env, req, url, body) => {
+    const text = String(body.message || '').trim().slice(0, 2000);
+    if (!validEmail(body.email) || text.length < 5) return bad('Add your email and a short message');
+    await env.DB.prepare('INSERT INTO messages (email, body) VALUES (?,?)').bind(body.email, text).run();
+    return json({ ok: true });
+  },
+
   'GET admin': async (env, req) => {
     if (!env.ADMIN_KEY || req.headers.get('x-admin-key') !== env.ADMIN_KEY) return bad('Not allowed', 401);
     const all = async (sql) => (await env.DB.prepare(sql).all()).results;
@@ -252,6 +279,7 @@ const routes = {
       orders: await all('SELECT * FROM orders ORDER BY id DESC LIMIT 200'),
       waitlist: await all('SELECT w.*, p.title FROM waitlist w JOIN products p ON p.id = w.product_id ORDER BY w.id DESC LIMIT 200'),
       requests: await all('SELECT * FROM requests ORDER BY id DESC LIMIT 200'),
+      messages: await all('SELECT * FROM messages ORDER BY id DESC LIMIT 200'),
       searches: await all("SELECT q, count(*) AS times, min(results) AS fewest_results FROM searches WHERE created_at > datetime('now','-30 day') GROUP BY q ORDER BY times DESC LIMIT 50"),
       subscribers: await all('SELECT * FROM subscribers ORDER BY created_at DESC LIMIT 500'),
       auto_listed: await all('SELECT slug, title, price_cents, created_at FROM products WHERE auto = 1 ORDER BY id DESC LIMIT 50'),
@@ -268,11 +296,11 @@ const routes = {
     const standing = STANDING_TERMS[Math.floor(Date.now() / 36e5) % STANDING_TERMS.length];
     const added = [];
     for (const term of [...new Set([...open, ...unmet, standing])]) if (!BLOCK.test(term)) added.push(...await sourceTerm(env, term, 3));
-    return json({ rechecked: checks.length, unreachable: checks.filter((c) => !c.known).length, added });
+    return json({ rechecked: checks.length, unreachable: checks.filter((c) => !c.known).length, added, written: await writeUp(env, 6) });
   },
 };
 
-export async function onRequest({ request, env, params }) {
+export async function onRequest({ request, env, params, waitUntil }) {
   const url = new URL(request.url), name = (params.route || []).join('/');
   const handler = routes[`${request.method} ${name}`];
   if (!handler) return bad('Not found', 404);
@@ -281,6 +309,6 @@ export async function onRequest({ request, env, params }) {
     try { body = await request.json(); } catch { return bad('Send JSON'); }
     if (body.website) return json({ ok: true }); // hidden field only bots fill in
   }
-  try { return await handler(env, request, url, body); }
+  try { return await handler(env, request, url, body, { waitUntil }); }
   catch (e) { console.error(name, e); return bad('Something went wrong on our side', 500); }
 }
