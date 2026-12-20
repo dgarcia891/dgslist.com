@@ -16,7 +16,7 @@ const ICONS = {
   medical: '<path d="M9 4h6v5h5v6h-5v5H9v-5H4V9h5z"/>',
   kits: '<path d="M6 8h12v12H6zM9 8V5a3 3 0 0 1 6 0v3M6 13h12"/>',
 };
-const tile = (cat) => `<span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">${ICONS[cat] || ICONS.kits}</svg></span>`;
+const icon = (cat) => `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">${ICONS[cat] || ICONS.kits}</svg>`;
 const when = (t) => new Date(String(t).replace(' ', 'T') + (String(t).length > 10 ? 'Z' : 'T12:00:00Z'));
 const day = (t) => { const d = when(t), today = new Date(); return d.toDateString() === today.toDateString() ? 'today' : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); };
 let opened = 0; // when the oldest listing was added: stock from opening day is not "new"
@@ -39,10 +39,13 @@ async function load() {
   $('#cats').innerHTML = state.categories.map((c) => `<a href="#/c/${c[0]}" data-cat="${c[0]}">${esc(c[1])}</a>`).join('');
 }
 
-const row = (p) => `<a class="row${p.status === 'sold_out' ? ' out-row' : ''}" href="#/p/${esc(p.slug)}">${tile(p.category)}
-  <span><h3>${esc(p.title)}${p.status === 'sold_out' ? '<span class="tag out">Sold out</span>' : isNew(p) ? '<span class="tag new">New</span>' : ''}</h3><p>${esc(p.blurb)}</p></span>
-  <span class="cost">${p.status === 'sold_out' ? 'Get notified' : money(p.price_cents)}</span></a>`;
-const rows = (list) => list.length ? `<div class="rows">${list.map(row).join('')}</div>` : '';
+const shot = (p, cls = '') => `<span class="shot ${cls}">${icon(p.category)}${p.image_url ? `<img src="${esc(p.image_url)}" alt="" loading="lazy" onerror="this.remove()">` : ''}</span>`;
+const card = (p) => { const out = p.status === 'sold_out';
+  return `<a class="card${out ? ' out' : ''}" href="#/p/${esc(p.slug)}"><span style="position:relative">${out ? '<span class="badge gone">Sold out</span>' : isNew(p) ? '<span class="badge new">New</span>' : ''}${shot(p)}</span>
+  <span class="meta"><em>${esc(p.brand)}</em><h3>${esc(p.title)}</h3><p>${esc(p.blurb)}</p><span class="cost">${out ? 'Get notified' : money(p.price_cents)}</span></span></a>`; };
+const rows = (list) => list.length ? `<div class="grid">${list.map(card).join('')}</div>` : '';
+const band = (title, note, body, link = '') => `<section class="band"><div class="band-head"><div><h2>${title}</h2>${note ? `<p>${note}</p>` : ''}</div>${link}</div>${body}</section>`;
+const liveFirst = (a, b) => (a.status > b.status) - (a.status < b.status);
 
 function captureForm(id, button, extra = '') {
   return `<form class="cap" id="${id}" novalidate>${extra}
@@ -66,20 +69,25 @@ const signup = () => `<section class="signup"><div><h2>One useful email a week</
 const views = {
   home() {
     const live = state.products.filter((p) => p.status === 'live');
-    const fresh = state.products.filter(isNew).sort((a, b) => (a.status > b.status) - (a.status < b.status)).slice(0, 6);
-    const start = ['kits', 'water', 'power', 'knowledge'].map((c) => live.find((p) => p.category === c)).filter(Boolean);
-    main.innerHTML = `<section class="hero"><div><h1>Own what still works when the machines don’t.</h1>
-      <p class="lede">Power, water, food and knowledge for city households, chosen for a world that runs on automation. We confirm every item with its supplier before you pay.</p></div>
-      <div class="manifest">${state.categories.map((c) => { const n = live.filter((p) => p.category === c[0]).length;
-        return `<a href="#/c/${c[0]}">${tile(c[0])}<b>${esc(c[1])}</b><span class="line">${esc(c[2])}</span><i>${n ? n + ' available' : 'Sold out'}</i></a>`; }).join('')}</div></section>
-      <section class="band"><h2>Start here</h2><p class="note">Four things that cover the most ground if you own nothing yet.</p>${rows(start)}</section>
-      ${fresh.length ? `<section class="band"><h2>New arrivals</h2><p class="note">Listed in the last two weeks.</p>${rows(fresh)}<a class="more" href="#/new">See everything new</a></section>` : ''}
-      <section class="band"><h2>Guides</h2><div class="glist">${state.guides.map((g) => `<a href="#/g/${g.slug}">${esc(g.title)}</a>`).join('')}</div></section>${signup()}`;
+    const pick = (c) => live.find((p) => p.category === c && p.image_url) || live.find((p) => p.category === c);
+    const feature = pick('kits') || live.find((p) => p.image_url) || live[0];
+    const start = ['water', 'power', 'knowledge', 'food'].map(pick).filter(Boolean);
+    const fresh = state.products.filter(isNew).sort(liveFirst).slice(0, 8);
+    main.innerHTML = `<section class="hero"><div><h1>Own what still works when the <b>machines</b> don’t.</h1>
+      <p class="lede">Premium power, water, food and offline knowledge for city households, chosen for a world that runs on automation.</p>
+      <div class="cta"><a class="btn" href="#/c/kits">Shop ready kits</a><a class="btn ghost" href="#/g/why-ai-changes-prep">Why now</a></div></div>
+      ${feature ? `<a class="feature" href="#/p/${esc(feature.slug)}">${shot(feature)}<span class="cap"><h3>${esc(feature.title)}</h3><span>${money(feature.price_cents)}</span></span></a>` : ''}</section>
+      <div class="assure"><div><b>Checked before you pay</b><span>We confirm stock and price with the supplier at checkout.</span></div><div><b>Ships from the maker</b><span>Direct from the brand or its authorised seller.</span></div><div><b>Ask for anything</b><span>Search for it. If we do not list it, we go and find it.</span></div></div>
+      ${band('Departments', '', `<div class="depts">${state.categories.map((c) => { const n = live.filter((p) => p.category === c[0]).length, p = pick(c[0]) || { category: c[0] };
+        return `<a class="dept" href="#/c/${c[0]}">${shot(p)}<span class="label"><h3>${esc(c[1])}</h3><i>${n ? n + ' in stock' : 'Sold out'}</i></span></a>`; }).join('')}</div>`)}
+      ${band('Start here', 'Four things that cover the most ground if you own nothing yet.', rows(start))}
+      ${fresh.length ? band('New arrivals', 'Listed in the last two weeks.', rows(fresh), '<a href="#/new">See everything new</a>') : ''}
+      ${band('Guides', '', `<div class="glist">${state.guides.map((g) => `<a href="#/g/${g.slug}">${esc(g.title)}</a>`).join('')}</div>`)}${signup()}`;
     wire('sub', 'subscribe', () => ({}), 'You are on the list.');
   },
   c(id) {
     const cat = state.categories.find((c) => c[0] === id); if (!cat) return views.missing();
-    const list = state.products.filter((p) => p.category === id).sort((a, b) => (a.status > b.status) - (a.status < b.status));
+    const list = state.products.filter((p) => p.category === id).sort(liveFirst);
     main.innerHTML = `<div class="page"><p class="crumb"><a href="#/">Store</a> / ${esc(cat[1])}</p><h1>${esc(cat[1])}</h1><p class="note">${esc(cat[2])}</p>${rows(list)}</div>`;
   },
   new() {
@@ -90,15 +98,14 @@ const views = {
     const p = state.products.find((x) => x.slug === slug); if (!p) return views.missing();
     const out = p.status === 'sold_out';
     document.title = `${p.title} | Holdout`;
-    main.innerHTML = `<div class="page"><p class="crumb"><a href="#/">Store</a> / <a href="#/c/${p.category}">${esc(catName(p.category))}</a></p>
-      <h1>${esc(p.title)}</h1><p class="note">${esc(p.blurb)}</p>
-      <div class="item"><div class="read"><p>${esc(p.description)}</p>
-        ${p.why ? `<aside class="why"><h2>Why it matters now</h2><p>${esc(p.why)}</p></aside>` : ''}
+    main.innerHTML = `<div class="page${out ? ' out' : ''}"><p class="crumb"><a href="#/">Store</a> / <a href="#/c/${p.category}">${esc(catName(p.category))}</a></p>
+      <div class="item">${shot(p)}<div class="info"><p class="brand">${esc(p.brand)}</p><h1>${esc(p.title)}</h1><p class="blurb">${esc(p.blurb)}</p>
+        ${out ? `<p class="price">Sold out</p><p class="stock gone">The supplier has none right now</p>${captureForm('wait', 'Tell me when it is back')}<p class="small">Leave your email and we will tell you when it is back, or find it elsewhere.</p>`
+              : `<p class="price">${money(p.price_cents)}</p><p class="stock">In stock at the supplier, checked ${esc(day(p.checked_at))}</p><button class="btn" id="buy">Check stock and buy</button><p class="small">We confirm the price with the supplier again before you pay. Shipping is shown then too.</p>`}
+        <dl class="plate"><div><dt>Department</dt><dd>${esc(catName(p.category))}</dd></div><div><dt>Made by</dt><dd>${esc(p.brand)}</dd></div><div><dt>Ships from</dt><dd>${esc(p.brand)} or authorised seller</dd></div></dl></div></div>
+      <div class="story"><div><p>${esc(p.description)}</p>
         ${out ? '' : `<ol class="steps"><li>You choose it. We ask the supplier, right then, whether it is in stock and what it costs today.</li><li>If it is confirmed, you pay. If not, you are not charged.</li><li>It ships to you directly from ${esc(p.brand)} or their authorised seller.</li></ol>`}</div>
-      <div class="buy"><dl class="plate"><div><dt>Department</dt><dd>${tile(p.category)}${esc(catName(p.category))}</dd></div><div><dt>Made by</dt><dd>${esc(p.brand)}</dd></div><div><dt>Supplier checked</dt><dd>${esc(day(p.checked_at))}</dd></div></dl>
-        ${out ? `<p class="cost">Sold out</p><small>The supplier has none right now. Leave your email and we will tell you when it is back, or find it elsewhere.</small>${captureForm('wait', 'Tell me when it is back')}`
-              : `<p class="cost">${money(p.price_cents)}</p><small>We confirm this price with the supplier again before you pay. Shipping is shown then too.</small><button class="btn" id="buy">Check stock and buy</button>`}
-      </div></div></div>`;
+        ${p.why ? `<aside class="why"><h2>Why it matters now</h2><p>${esc(p.why)}</p></aside>` : '<span></span>'}</div></div>`;
     wire('wait', 'waitlist', () => ({ id: p.id }), 'We will email you when it is available.');
     $('#buy')?.addEventListener('click', () => checkout(p));
   },
@@ -116,8 +123,8 @@ const views = {
     }
     if (location.hash !== '#/search/' + encodeURIComponent(q)) return;
     main.innerHTML = `<div class="page"><h1>${list.length ? `${list.length} result${list.length > 1 ? 's' : ''} for “${esc(q)}”` : `Nothing for “${esc(q)}” yet`}</h1>
-      ${rows(list)}<section class="band"><h2>${list.length ? 'Not what you meant?' : 'We will find it for you'}</h2>
-      <p class="note">Tell us what you are after. We look for it at our suppliers and email you when it is listed.</p>
+      ${rows(list)}<section class="signup"><div><h2>${list.length ? 'Not what you meant?' : 'We will find it for you'}</h2>
+      <p>Tell us what you are after. We look for it at our suppliers and email you when it is listed.</p></div>
       ${captureForm('req', 'Find this for me', `<label class="sr" for="req-q">What you want</label><input id="req-q" name="q" value="${esc(q)}" required>`)}</section></div>`;
     wire('req', 'request', () => ({}), 'Noted. We will email you when we have it.');
   },
@@ -127,8 +134,8 @@ const views = {
     main.innerHTML = `<div class="page guide"><p class="crumb"><a href="#/guides">Guides</a></p><h1>${esc(g.title)}</h1><p class="note"></p>${g.body.map((t) => `<p>${esc(t)}</p>`).join('')}${signup()}</div>`;
     wire('sub', 'subscribe', () => ({}), 'You are on the list.');
   },
-  thanks(id) { main.innerHTML = `<div class="page"><h1>Order ${esc(id)} received</h1><p class="note">Thank you. We are placing it with the supplier now and will email tracking as soon as it ships.</p><a class="more" href="#/">Back to the store</a></div>`; },
-  missing() { main.innerHTML = `<div class="page"><h1>That page is not here</h1><p class="note">Search for what you want. If we do not carry it, we go and look for it.</p><a class="more" href="#/">Back to the store</a></div>`; },
+  thanks(id) { main.innerHTML = `<div class="page"><h1>Order ${esc(id)} received</h1><p class="note">Thank you. We are placing it with the supplier now and will email tracking as soon as it ships.</p><div class="cta"><a class="btn" href="#/">Back to the store</a></div></div>`; },
+  missing() { main.innerHTML = `<div class="page"><h1>That page is not here</h1><p class="note">Search for what you want. If we do not carry it, we go and look for it.</p><div class="cta"><a class="btn" href="#/">Back to the store</a></div></div>`; },
   async admin() {
     const key = sessionStorage.getItem('k');
     if (!key) {
@@ -140,14 +147,14 @@ const views = {
       const d = await api('admin', null, { 'x-admin-key': key });
       const table = (name, list) => `<h2 style="margin:24px 0 8px">${name} (${list.length})</h2>${list.length ? `<div class="scroll"><table><tr>${Object.keys(list[0]).map((k) => `<th>${esc(k)}</th>`).join('')}</tr>${list.map((r) => `<tr>${Object.entries(r).map(([k, v]) => `<td>${k.endsWith('_cents') ? money(v) : k === 'source_url' ? `<a href="${esc(v)}" rel="noopener" target="_blank">Order at supplier</a>` : esc(v)}</td>`).join('')}</tr>`).join('')}</table></div>` : '<p class="note">None yet.</p>'}`;
       main.innerHTML = `<div class="page"><h1>Owner view</h1>${table('Orders', d.orders)}${table('Waiting for sold-out items', d.waitlist)}${table('Requests', d.requests)}${table('What people search for', d.searches)}${table('Listed automatically', d.auto_listed)}${table('Email list', d.subscribers)}</div>`;
-    } catch (e) { sessionStorage.removeItem('k'); main.innerHTML = `<div class="page"><h1>Owner sign-in</h1><p class="msg err">${esc(e.message)}</p><a class="more" href="#/admin">Try again</a></div>`; }
+    } catch (e) { sessionStorage.removeItem('k'); main.innerHTML = `<div class="page"><h1>Owner sign-in</h1><p class="msg err">${esc(e.message)}</p><div class="cta"><a class="btn ghost" href="#/admin">Try again</a></div></div>`; }
   },
 };
 
 // Buying: confirm with the supplier first, then take details, then pay or reserve.
 async function checkout(p) {
   const show = (html) => { dlg.innerHTML = `<div class="dl">${html}</div>`; if (!dlg.open) dlg.showModal(); $('[data-close]', dlg)?.addEventListener('click', () => dlg.close()); };
-  const close = '<button class="btn plain" data-close type="button">Close</button>';
+  const close = '<button class="btn ghost" data-close type="button">Close</button>';
   show(`<h2 id="dlg-title">Checking with ${esc(p.brand)}</h2><p>Confirming it is in stock and what it costs right now.</p><div class="pulse"></div>`);
   if (!state.live) return show(`<h2 id="dlg-title">Preview only</h2><p>The live store checks the supplier at this step. This preview is not connected, so nothing was checked or ordered.</p>${close}`);
   let v;

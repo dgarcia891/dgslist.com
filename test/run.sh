@@ -31,12 +31,15 @@ t "unknown search sources a new item" "$S" '"slug":"hand-crank-lantern-500-ns"'
 t "sourced price has markup"          "$S" '"price_cents":9100'
 t "sourcing skips blocked, cheap, sold out" "$(echo "$S" | grep -c 'sticker\|pocket\|big-lantern\|knife')" '^0$'
 t "blocked search term not sourced"   "$(get "$B/search?q=pistol" )" '"products":\[\]'
+t "verified item gets supplier photo"  "$(get $B/catalog | grep -o 'https://cdn.example.test/p/basecharge-600-portable-power-station.jpg?v=1&width=900' | head -1)" 'width=900'
+t "sourced item gets supplier photo"   "$S" 'https://cdn.example.test/lantern.jpg?width=900'
 t "request saves"                     "$(post request '{"q":"geiger counter","email":"r@b.co"}')" '"ok":true'
 t "admin refuses wrong key"           "$(get -H 'x-admin-key: no' $B/admin)" 'Not allowed'
 A=$(get -H 'x-admin-key: a' $B/admin)
 t "admin shows the order"             "$A" '"status":"reserved"'
 t "admin shows supplier link"         "$A" 'http://127.0.0.1:9911/products/14-day-emergency-food-kit'
 t "cron refuses wrong key"            "$(post cron '' -H 'x-cron-key: no')" 'Not allowed'
+npx wrangler d1 execute dgslist-store --local --command "UPDATE products SET status='sold_out', checked_at='2000-01-01' WHERE id=$T1" >/dev/null 2>&1
 C=$(post cron '' -H 'x-cron-key: c')
 t "cron rechecks stock"               "$C" '"rechecked":25'
 t "restock flags the waitlist"        "$(npx wrangler d1 execute dgslist-store --local --json --command "SELECT w.status s, p.status ps FROM waitlist w JOIN products p ON p.id=w.product_id" 2>/dev/null | tr -d ' \n')" '"s":"ready","ps":"live"'

@@ -21,7 +21,15 @@ const num = (v, fallback) => Number.isFinite(Number(v)) && v !== undefined && v 
 const priceFor = (env, costCents) => Math.round((costCents / 100) * (1 + num(env.MARKUP, 0.15))) * 100;
 const shippingFor = (env, priceCents) => priceCents >= num(env.SHIP_FREE_OVER_CENTS, 25000) ? 0 : num(env.SHIP_FLAT_CENTS, 995);
 const sourceUrl = (base, handle) => `${base}/products/${encodeURIComponent(handle)}`;
-const PUBLIC = 'id, slug, title, brand, category, price_cents, status, blurb, description, why, created_at, checked_at';
+const PUBLIC = 'id, slug, title, brand, category, price_cents, status, blurb, description, why, image_url, created_at, checked_at';
+// Supplier photo addresses come in several shapes; store one https address sized for the page.
+function photo(src) {
+  const u = typeof src === 'string' ? src : src?.url || src?.src;
+  if (!u) return null;
+  const full = u.startsWith('//') ? `https:${u}` : u;
+  if (!/^https:\/\//.test(full)) return null;
+  return /[?&]width=/.test(full) ? full : `${full}${full.includes('?') ? '&' : '?'}width=900`;
+}
 
 async function getJson(url, ms = 6000, tries = 3) {
   let last = { ok: false, status: 0 };
@@ -50,7 +58,7 @@ async function checkSupplier(base, handle) {
   const p = r.data;
   if (typeof p.available !== 'boolean' || !Number.isFinite(p.price)) return { known: false };
   const open = (p.variants || []).filter((v) => v.available).map((v) => v.price).filter(Number.isFinite);
-  return { known: true, available: p.available, cost_cents: open.length ? Math.min(...open) : p.price };
+  return { known: true, available: p.available, cost_cents: open.length ? Math.min(...open) : p.price, image: photo(p.featured_image) || photo((p.images || [])[0]) };
 }
 
 async function recheck(env, product) {
@@ -58,7 +66,7 @@ async function recheck(env, product) {
   if (!live.known) return { ...live, product };
   const cost = live.available ? live.cost_cents : product.cost_cents;
   const price = priceFor(env, cost), status = live.available ? 'live' : 'sold_out';
-  await env.DB.prepare("UPDATE products SET cost_cents=?, price_cents=?, status=?, checked_at=datetime('now') WHERE id=?").bind(cost, price, status, product.id).run();
+  await env.DB.prepare("UPDATE products SET cost_cents=?, price_cents=?, status=?, image_url=coalesce(?, image_url), image_tried=1, checked_at=datetime('now') WHERE id=?").bind(cost, price, status, live.image || null, product.id).run();
   if (status === 'live' && product.status === 'sold_out') {
     await env.DB.prepare("UPDATE waitlist SET status='ready' WHERE product_id=? AND status='waiting'").bind(product.id).run();
   }
@@ -92,7 +100,7 @@ async function sourceTerm(env, term, limit = 4) {
   const found = await Promise.all(suppliers.map(async (s) => {
     const r = await getJson(`${s.base_url}/search/suggest.json?q=${encodeURIComponent(term)}&resources[type]=product&resources[limit]=6`, 4500);
     const items = r.ok ? r.data?.resources?.results?.products || [] : [];
-    return items.map((it) => ({ supplier: s, handle: it.handle, title: String(it.title || '').replace(/[®™]/g, ''), brand: it.vendor || s.name, available: it.available !== false, cost: Math.round(parseFloat(it.price) * 100) }));
+    return items.map((it) => ({ supplier: s, handle: it.handle, title: String(it.title || '').replace(/[®™]/g, ''), brand: it.vendor || s.name, available: it.available !== false, cost: Math.round(parseFloat(it.price) * 100), image: photo(it.featured_image) || photo(it.image) }));
   }));
   const added = [];
   for (const it of found.flat()) {
@@ -102,8 +110,8 @@ async function sourceTerm(env, term, limit = 4) {
     if (exists) continue;
     const text = await describe(env, it.title, it.brand);
     const slug = `${slugify(it.title)}-${it.supplier.id}`;
-    const res = await env.DB.prepare("INSERT OR IGNORE INTO products (slug,title,brand,category,supplier_id,handle,cost_cents,price_cents,status,blurb,description,why,auto,checked_at) VALUES (?,?,?,?,?,?,?,?,'live',?,?,?,1,datetime('now'))")
-      .bind(slug, it.title, it.brand, guessCategory(`${it.title} ${term}`), it.supplier.id, it.handle, it.cost, priceFor(env, it.cost), text.blurb, text.description, text.why).run();
+    const res = await env.DB.prepare("INSERT OR IGNORE INTO products (slug,title,brand,category,supplier_id,handle,cost_cents,price_cents,status,blurb,description,why,image_url,image_tried,auto,checked_at) VALUES (?,?,?,?,?,?,?,?,'live',?,?,?,?,1,1,datetime('now'))")
+      .bind(slug, it.title, it.brand, guessCategory(`${it.title} ${term}`), it.supplier.id, it.handle, it.cost, priceFor(env, it.cost), text.blurb, text.description, text.why, it.image).run();
     if (res.meta.changes) added.push(slug);
   }
   return added;
@@ -161,7 +169,11 @@ async function ensureSeed(env) {
 }
 
 const routes = {
-  'GET catalog': async (env) => { await ensureSeed(env); return json({ products: (await env.DB.prepare(`SELECT ${PUBLIC} FROM products WHERE status != 'hidden' ORDER BY created_at DESC, id`).all()).results, live: true }); },
+  'GET catalog': async (env) => {
+    await ensureSeed(env);
+    const bare = (await withSupplier(env, "p.image_url IS NULL AND p.image_tried = 0 AND p.status != 'hidden' LIMIT 6").all()).results;
+    await Promise.all(bare.map(async (p) => { const r = await recheck(env, p); if (!r.known) await env.DB.prepare('UPDATE products SET image_tried = 1 WHERE id = ?').bind(p.id).run(); }));
+    return json({ products: (await env.DB.prepare(`SELECT ${PUBLIC} FROM products WHERE status != 'hidden' ORDER BY created_at DESC, id`).all()).results, live: true }); },
 
   'GET search': async (env, req, url) => {
     const q = (url.searchParams.get('q') || '').trim().slice(0, 80);
