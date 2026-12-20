@@ -12,14 +12,14 @@ p{margin:0}
 button,input{font:inherit;color:inherit}
 
 .top{display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:center;padding:14px clamp(16px,4vw,48px);border-bottom:2px solid var(--ink)}
-.mark{font-stretch:125%;font-weight:800;font-size:1.35rem;text-decoration:none;letter-spacing:-.02em}
+.mark{padding:6px 0;font-stretch:125%;font-weight:800;font-size:1.35rem;text-decoration:none;letter-spacing:-.02em}
 .find{display:flex;max-width:560px;width:100%;justify-self:center;border:2px solid var(--ink);background:#fff}
 .find input{flex:1;min-width:0;border:0;padding:10px 12px;background:transparent}
 .find input:focus{outline:0}.find:focus-within{box-shadow:0 0 0 3px var(--tape)}
 .find button{border:0;border-left:2px solid var(--ink);background:var(--tape);padding:0 16px;font-weight:650;cursor:pointer}
-.links{display:flex;gap:18px;font-weight:600}.links a{text-decoration:none}.links a:hover{text-decoration:underline}
+.links{display:flex;gap:4px;font-weight:600}.links a{text-decoration:none;padding:11px 9px}.links a:hover{text-decoration:underline}
 .cats{display:flex;gap:4px;overflow-x:auto;padding:0 clamp(16px,4vw,48px);border-bottom:1px solid var(--line);scrollbar-width:none}
-.cats a{flex:none;padding:10px 12px;text-decoration:none;font-weight:550;font-size:.95rem;border-bottom:3px solid transparent}
+.cats a{flex:none;padding:12px 12px;text-decoration:none;font-weight:550;font-size:.95rem;border-bottom:3px solid transparent}
 .cats a:hover{border-color:var(--line)}.cats a[aria-current]{border-color:var(--ink)}
 
 main{padding:0 clamp(16px,4vw,48px) 64px;max-width:1240px;margin:0 auto}
@@ -28,11 +28,12 @@ main:focus{outline:0}
 .hero h1{font-size:clamp(2.3rem,6.4vw,5rem);font-stretch:125%;font-weight:800;text-wrap:balance}
 .hero .lede{font:400 1.2rem/1.5 var(--read);color:var(--soft);margin-top:20px;max-width:34ch}
 .manifest{border-top:2px solid var(--ink)}
-.manifest a{display:grid;grid-template-columns:9.5rem 1fr auto;gap:12px;align-items:baseline;padding:13px 4px;border-bottom:1px solid var(--line);text-decoration:none}
+.manifest a{display:grid;grid-template-columns:28px 9.5rem 1fr auto;gap:12px;align-items:center;padding:13px 4px;border-bottom:1px solid var(--line);text-decoration:none}
 .manifest a:hover{background:var(--tape)}
+.manifest .tile{width:28px;height:28px}.manifest .tile svg{width:16px;height:16px}
 .manifest b{font-stretch:112%;font-weight:700}
-.manifest span{font-family:var(--read);color:var(--soft)}
-.manifest a:hover span{color:var(--ink)}
+.manifest .line{font-family:var(--read);color:var(--soft)}
+.manifest a:hover .line{color:var(--ink)}
 .manifest i{font-style:normal;font-variant-numeric:tabular-nums;font-weight:600}
 
 .band{padding:clamp(28px,5vw,56px) 0 0}
@@ -49,7 +50,7 @@ main:focus{outline:0}
 .tag{display:inline-block;font-size:.78rem;font-weight:650;padding:1px 7px;margin-left:8px;vertical-align:2px}
 .tag.new{background:var(--tape)}.tag.out{background:var(--rust);color:#fff}
 .out-row .tile{background:var(--panel);color:var(--soft)}.out-row .cost{color:var(--soft);font-weight:500}
-.more{display:inline-block;margin-top:16px;font-weight:650}
+.more{display:inline-block;margin-top:6px;padding:12px 0;font-weight:650}
 
 .page{padding-top:clamp(24px,4vw,48px)}
 .crumb{font-size:.92rem;color:var(--soft)}.crumb a{color:inherit}
@@ -62,7 +63,9 @@ main:focus{outline:0}
 .why p{font:400 1.1rem/1.55 var(--read)}
 .steps{margin:28px 0 0;padding:0 0 0 1.3em;font-family:var(--read);color:var(--soft);max-width:60ch}.steps li{margin-bottom:6px}
 .buy{border:2px solid var(--ink);padding:20px;background:#fff;align-self:start;position:sticky;top:16px}
-.buy .tile{width:100%;height:120px;margin-bottom:16px}.buy .tile svg{width:60px;height:60px}
+.plate{margin:0 0 18px;border-top:2px solid var(--ink)}.plate div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
+.plate dt{color:var(--soft);font-size:.92rem}.plate dd{margin:0;font-weight:650;display:flex;align-items:center;gap:8px;text-align:right}
+.plate .tile{width:26px;height:26px}.plate .tile svg{width:15px;height:15px}
 .buy .cost{text-align:left;font-size:2rem;font-stretch:112%}
 .buy small{display:block;color:var(--soft);margin:4px 0 16px}
 .btn{display:block;width:100%;border:2px solid var(--ink);background:var(--tape);padding:13px 16px;font-weight:700;font-size:1.02rem;cursor:pointer;text-align:center;text-decoration:none}
@@ -83,7 +86,7 @@ form.cap .trap{position:absolute;left:-9999px}
 .glist a{display:block;padding:16px 4px;border-bottom:1px solid var(--line);text-decoration:none;font-weight:650;font-size:1.15rem;font-stretch:106%}
 .glist{border-top:2px solid var(--ink)}.glist a:hover{background:var(--panel)}
 .foot{border-top:2px solid var(--ink);padding:24px clamp(16px,4vw,48px) 40px;color:var(--soft);font-size:.95rem}
-.foot p{max-width:70ch;margin-bottom:10px}.foot a{margin-right:16px}
+.foot p{max-width:70ch;margin-bottom:6px}.foot a{display:inline-block;padding:12px 0;margin-right:20px}
 
 dialog{border:2px solid var(--ink);padding:0;max-width:440px;width:calc(100% - 32px);background:var(--paper);color:var(--ink)}
 dialog::backdrop{background:rgba(21,32,27,.6)}
@@ -99,7 +102,10 @@ table{border-collapse:collapse;width:100%;font-size:.92rem;margin-bottom:28px}th
 @media (max-width:760px){
  .top{grid-template-columns:1fr auto}.find{grid-column:1/-1;grid-row:2;max-width:none}
  .hero,.item,.signup{grid-template-columns:minmax(0,1fr)}
- .manifest a{grid-template-columns:1fr auto}.manifest span{grid-column:1/-1;grid-row:2}
+ .cats{-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent);padding-right:48px}
+ .manifest{display:grid;grid-template-columns:1fr 1fr;column-gap:16px}
+ .manifest a{grid-template-columns:28px 1fr;row-gap:0;padding:11px 2px}.manifest .line{display:none}.manifest .tile{grid-row:1/3;width:28px;height:28px}.manifest .tile svg{width:16px;height:16px}.manifest b{grid-column:2;line-height:1.2}.manifest i{grid-column:2;font-weight:500;color:var(--soft);font-size:.9rem}
+ .manifest a:hover i{color:var(--ink)}
  .row{grid-template-columns:48px minmax(0,1fr)}.tile{width:48px;height:48px}.tile svg{width:26px;height:26px}
  .row .cost{grid-column:2;text-align:left}
  .buy{position:static}

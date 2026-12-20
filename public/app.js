@@ -17,7 +17,10 @@ const ICONS = {
   kits: '<path d="M6 8h12v12H6zM9 8V5a3 3 0 0 1 6 0v3M6 13h12"/>',
 };
 const tile = (cat) => `<span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">${ICONS[cat] || ICONS.kits}</svg></span>`;
-const isNew = (p) => Date.now() - new Date(p.created_at.replace(' ', 'T') + (p.created_at.length > 10 ? 'Z' : '')).getTime() < 14 * 864e5;
+const when = (t) => new Date(String(t).replace(' ', 'T') + (String(t).length > 10 ? 'Z' : 'T12:00:00Z'));
+const day = (t) => { const d = when(t), today = new Date(); return d.toDateString() === today.toDateString() ? 'today' : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); };
+let opened = 0; // when the oldest listing was added: stock from opening day is not "new"
+const isNew = (p) => Date.now() - when(p.created_at) < 14 * 864e5 && when(p.created_at) - opened > 864e5;
 const catName = (id) => (state.categories.find((c) => c[0] === id) || [id, id])[1];
 
 async function api(path, body, headers = {}) {
@@ -32,6 +35,7 @@ async function load() {
   Object.assign(state, content);
   try { const c = await api('catalog'); state.products = c.products; state.live = true; }
   catch { state.products = (await (await fetch('catalog.json')).json()).products; }
+  opened = Math.min(...state.products.map((p) => +when(p.created_at)));
   $('#cats').innerHTML = state.categories.map((c) => `<a href="#/c/${c[0]}" data-cat="${c[0]}">${esc(c[1])}</a>`).join('');
 }
 
@@ -43,7 +47,7 @@ const rows = (list) => list.length ? `<div class="rows">${list.map(row).join('')
 function captureForm(id, button, extra = '') {
   return `<form class="cap" id="${id}" novalidate>${extra}
     <label class="sr" for="${id}-e">Email address</label><input id="${id}-e" name="email" type="email" placeholder="you@example.com" required autocomplete="email">
-    <input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <span class="trap" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></span>
     <button class="btn" type="submit">${button}</button><p class="msg" role="status"></p></form>`;
 }
 function wire(id, path, extra, done) {
@@ -67,9 +71,9 @@ const views = {
     main.innerHTML = `<section class="hero"><div><h1>Own what still works when the machines don’t.</h1>
       <p class="lede">Power, water, food and knowledge for city households, chosen for a world that runs on automation. We confirm every item with its supplier before you pay.</p></div>
       <div class="manifest">${state.categories.map((c) => { const n = live.filter((p) => p.category === c[0]).length;
-        return `<a href="#/c/${c[0]}"><b>${esc(c[1])}</b><span>${esc(c[2])}</span><i>${n ? n + ' available' : 'Sold out'}</i></a>`; }).join('')}</div></section>
+        return `<a href="#/c/${c[0]}">${tile(c[0])}<b>${esc(c[1])}</b><span class="line">${esc(c[2])}</span><i>${n ? n + ' available' : 'Sold out'}</i></a>`; }).join('')}</div></section>
       <section class="band"><h2>Start here</h2><p class="note">Four things that cover the most ground if you own nothing yet.</p>${rows(start)}</section>
-      ${fresh.length ? `<section class="band"><h2>New arrivals</h2><p class="note">The store looks for new gear every few hours and lists what it finds.</p>${rows(fresh)}<a class="more" href="#/new">See everything new</a></section>` : ''}
+      ${fresh.length ? `<section class="band"><h2>New arrivals</h2><p class="note">Listed in the last two weeks.</p>${rows(fresh)}<a class="more" href="#/new">See everything new</a></section>` : ''}
       <section class="band"><h2>Guides</h2><div class="glist">${state.guides.map((g) => `<a href="#/g/${g.slug}">${esc(g.title)}</a>`).join('')}</div></section>${signup()}`;
     wire('sub', 'subscribe', () => ({}), 'You are on the list.');
   },
@@ -90,10 +94,10 @@ const views = {
       <h1>${esc(p.title)}</h1><p class="note">${esc(p.blurb)}</p>
       <div class="item"><div class="read"><p>${esc(p.description)}</p>
         ${p.why ? `<aside class="why"><h2>Why it matters now</h2><p>${esc(p.why)}</p></aside>` : ''}
-        <ol class="steps"><li>You choose it. We ask the supplier, right then, whether it is in stock and what it costs today.</li><li>If it is confirmed, you pay. If not, you are not charged.</li><li>It ships to you directly from ${esc(p.brand)} or their authorised seller.</li></ol></div>
-      <div class="buy">${tile(p.category)}
+        ${out ? '' : `<ol class="steps"><li>You choose it. We ask the supplier, right then, whether it is in stock and what it costs today.</li><li>If it is confirmed, you pay. If not, you are not charged.</li><li>It ships to you directly from ${esc(p.brand)} or their authorised seller.</li></ol>`}</div>
+      <div class="buy"><dl class="plate"><div><dt>Department</dt><dd>${tile(p.category)}${esc(catName(p.category))}</dd></div><div><dt>Made by</dt><dd>${esc(p.brand)}</dd></div><div><dt>Supplier checked</dt><dd>${esc(day(p.checked_at))}</dd></div></dl>
         ${out ? `<p class="cost">Sold out</p><small>The supplier has none right now. Leave your email and we will tell you when it is back, or find it elsewhere.</small>${captureForm('wait', 'Tell me when it is back')}`
-              : `<p class="cost">${money(p.price_cents)}</p><small>Price last confirmed ${esc(String(p.checked_at).slice(0, 10))}. Shipping is shown before you pay.</small><button class="btn" id="buy">Check stock and buy</button>`}
+              : `<p class="cost">${money(p.price_cents)}</p><small>We confirm this price with the supplier again before you pay. Shipping is shown then too.</small><button class="btn" id="buy">Check stock and buy</button>`}
       </div></div></div>`;
     wire('wait', 'waitlist', () => ({ id: p.id }), 'We will email you when it is available.');
     $('#buy')?.addEventListener('click', () => checkout(p));
@@ -156,7 +160,7 @@ async function checkout(p) {
     <div class="sum"><div><span>${esc(p.title)}</span><span>${money(v.price_cents)}</span></div><div><span>Shipping</span><span>${v.shipping_cents ? money(v.shipping_cents) : 'Free'}</span></div><div class="tot"><span>Total</span><span>${money(total)}</span></div></div>
     <form class="cap" id="co"><label class="sr" for="co-n">Name</label><input id="co-n" name="name" placeholder="Full name" required autocomplete="name">
     <label class="sr" for="co-e">Email address</label><input id="co-e" name="email" type="email" placeholder="you@example.com" required autocomplete="email">
-    <input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <span class="trap" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></span>
     <button class="btn" type="submit">${v.pay ? `Pay ${money(total)}` : 'Reserve it'}</button>${v.pay ? '' : '<p>Card payment is not switched on yet. Reserving holds your order and we email you a payment link.</p>'}<p class="msg" role="status"></p></form>${close}`);
   $('#co').addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -177,6 +181,7 @@ async function checkout(p) {
 function route() {
   const [, name = 'home', ...rest] = (location.hash || '#/').split('/');
   document.title = 'Holdout: premium readiness for the age of AI';
+  if (name !== 'search') $('#q').value = '';
   document.querySelectorAll('#cats a').forEach((a) => a.toggleAttribute('aria-current', name === 'c' && a.dataset.cat === rest[0]));
   (views[name || 'home'] || views.missing)(rest.join('/'));
 }
