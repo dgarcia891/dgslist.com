@@ -69,7 +69,7 @@ const signup = () => `<section class="signup"><div><h2>One useful email a week</
 const views = {
   home() {
     const live = state.products.filter((p) => p.status === 'live');
-    const pick = (c) => live.find((p) => p.category === c && p.image_url) || live.find((p) => p.category === c);
+    const pick = (c) => live.find((p) => p.category === c && p.image_url && p.why) || live.find((p) => p.category === c && p.image_url) || live.find((p) => p.category === c);
     const feature = pick('kits') || live.find((p) => p.image_url) || live[0];
     const start = ['water', 'power', 'knowledge', 'food'].map(pick).filter(Boolean);
     const fresh = state.products.filter(isNew).sort(liveFirst).slice(0, 8);

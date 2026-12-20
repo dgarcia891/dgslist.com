@@ -33,7 +33,7 @@ main:focus{outline:0}
 /* Photo wells */
 .shot{position:relative;display:grid;place-items:center;background:var(--well);color:#9aa09a;overflow:hidden;border-radius:4px}
 .shot svg{width:34%;height:34%;max-width:72px}
-.shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:9%;mix-blend-mode:multiply}
+.shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:6%;mix-blend-mode:multiply}
 .out .shot img{filter:grayscale(1);opacity:.55}
 
 /* Hero: one featured piece of gear */
@@ -45,7 +45,7 @@ main:focus{outline:0}
 .feature{position:relative;text-decoration:none;display:block}
 .feature .shot{aspect-ratio:1/1}
 .feature .cap{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:end;gap:12px;padding:14px 16px;background:linear-gradient(transparent,rgba(17,19,21,.92) 55%);border-radius:0 0 4px 4px}
-.feature .cap h3{font-size:1.45rem}.feature .cap span{font-family:var(--head);font-weight:700;font-size:1.6rem;color:var(--blaze);white-space:nowrap}
+.feature .cap h3{font-size:1.45rem;line-height:1.05}.feature .cap span{font-family:var(--head);font-weight:700;font-size:1.6rem;color:var(--blaze);white-space:nowrap}
 .assure{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);border-radius:4px;margin-bottom:8px}
 .assure div{padding:16px 18px;border-right:1px solid var(--line)}.assure div:last-child{border-right:0}
 .assure b{display:block;font-family:var(--head);font-size:1.2rem;letter-spacing:.04em;text-transform:uppercase}
