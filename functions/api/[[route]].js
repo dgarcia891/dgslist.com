@@ -82,7 +82,7 @@ function guessCategory(text) {
 }
 
 const plainText = (html) => String(html || '').replace(/<[^>]+>/g, ' ').replace(/&[a-z#0-9]+;/gi, ' ').replace(/\s+/g, ' ').trim().slice(0, 1500);
-const plainCopy = (title, brand) => ({ blurb: `${title}, sourced from ${brand}.`, description: `We found this at ${brand} and can order it for you. Stock and price are confirmed with the supplier before you pay.`, why: null });
+const plainCopy = (title, brand) => ({ blurb: `${title}, sourced from ${brand}.`, description: `Freshly found at ${brand}; the witty description is still being written. Stock and price are confirmed with the supplier before you pay.`, why: null });
 
 // Write the listing text. Facts come only from the supplier's own notes; without the AI binding the plain text is used.
 async function describe(env, title, brand, notes) {
@@ -90,7 +90,7 @@ async function describe(env, title, brand, notes) {
   if (!env.AI) return plain;
   try {
     const out = await env.AI.run(env.AI_MODEL || '@cf/meta/llama-3.3-70b-instruct-fp8-fast', { max_tokens: 320, messages: [
-      { role: 'system', content: 'You write product copy for a premium preparedness store for city households. Voice: plain, confident, specific, like a knowledgeable friend. Use only facts found in the supplier notes; never invent specifications, numbers or claims, and never copy the supplier wording. No hype words, no exclamation marks, no questions. Reply with JSON only: {"blurb": one sentence under 14 words saying what it does for the owner, not repeating the product name, "description": two or three sentences on what it is and how it is used, "why": one concrete sentence on why this particular item matters when power, networks and supply chains are increasingly automated}.' },
+      { role: 'system', content: 'You write product copy for Holdout, a premium preparedness store for city households. Voice: dry, deadpan and clever, with a little gallows humour about machines taking over and the end of civilisation, written by someone who clearly knows the gear. The joke lives in the phrasing; the facts are always stated straight. Rules: use only facts found in the supplier notes; never invent or exaggerate specifications, numbers or claims; never joke about a specification, safety or medical use; never copy the supplier wording; no hype words, no exclamation marks, no emoji, no questions. End every sentence with a full stop. Do not begin any sentence with "This item" or "This product". Reply with JSON only: {"blurb": one witty sentence under 16 words about what it does for the owner, not repeating the product name, "description": two or three plain factual sentences on what it is and how it is used, "why": one or two short sentences, concrete and a little wry, on why this particular item matters when power, networks and supply chains are increasingly automated}.' },
       { role: 'user', content: `Product: ${title}. Brand: ${brand}. Supplier notes: ${notes || 'none given; keep it general and make no factual claims beyond the product name.'}` }] });
     const parsed = typeof out.response === 'object' && out.response ? out.response : JSON.parse(String(out.response).match(/\{[\s\S]*\}/)[0]);
     const clean = (v, max) => typeof v === 'string' && v.trim().length > 8 ? v.trim().slice(0, max) : null;
@@ -177,13 +177,22 @@ async function verifyStripe(env, raw, header) {
 
 // First run on an empty database: load the starting catalog that ships with the code.
 async function ensureSeed(env) {
-  if ((await env.DB.prepare('SELECT count(*) AS n FROM suppliers').first()).n) return;
+  if ((await env.DB.prepare('SELECT count(*) AS n FROM suppliers').first()).n) {
+    // Catalog exists: if the hand-written copy in the code is newer than what is stored, refresh it.
+    const have = await env.DB.prepare("SELECT v FROM meta WHERE k = 'copy_version'").first();
+    if (String(have?.v || 1) === String(seed.copy_version || 1)) return;
+    await env.DB.batch([...seed.products.map((p) => env.DB.prepare('UPDATE products SET blurb=?, description=?, why=? WHERE supplier_id=? AND handle=? AND auto=0').bind(p.blurb, p.d, p.w, p.s, p.h)),
+      env.DB.prepare("UPDATE products SET auto = 1 WHERE auto = 2"),
+      env.DB.prepare("INSERT INTO meta (k, v) VALUES ('copy_version', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").bind(String(seed.copy_version || 1))]);
+    return;
+  }
   const stmts = seed.suppliers.map(([id, name, url]) => env.DB.prepare('INSERT OR IGNORE INTO suppliers (id,name,base_url) VALUES (?,?,?)').bind(id, name, url));
   for (const p of seed.products) {
     const cost = Math.round(p.cost * 100);
     stmts.push(env.DB.prepare("INSERT OR IGNORE INTO products (slug,title,brand,category,supplier_id,handle,cost_cents,price_cents,status,blurb,description,why,checked_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,datetime('now'))")
       .bind(slugify(p.t), p.t, p.b, p.c, p.s, p.h, cost, priceFor(env, cost), p.a ? 'live' : 'sold_out', p.blurb, p.d, p.w));
   }
+  stmts.push(env.DB.prepare("INSERT INTO meta (k, v) VALUES ('copy_version', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").bind(String(seed.copy_version || 1)));
   await env.DB.batch(stmts);
 }
 

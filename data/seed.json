@@ -71,9 +71,9 @@
 "c": "power",
 "cost": 399,
 "a": 1,
-"blurb": "A power station sized for an apartment closet.",
+"blurb": "A power station that fits in a closet and asks no questions.",
 "d": "Runs the things an outage takes first: phones, a router, a lamp, a laptop. It recharges from the wall or from a solar panel, so a long outage does not end when the battery does.",
-"w": "Data centers are now the grid's hungriest customers. When supply is tight, homes are the easiest load to shed."
+"w": "Data centers are now the grid's hungriest customers. When supply gets tight, guess whose apartment is easier to switch off."
 },
 {
 "s": "bio",
@@ -83,9 +83,9 @@
 "c": "power",
 "cost": 1999,
 "a": 1,
-"blurb": "A battery that sits behind your fridge and takes over when the power drops.",
-"d": "It lives between the wall and the appliance and switches on by itself, so the food you already own survives the outage. No generator, no fuel, no extension cords across the kitchen.",
-"w": "A full fridge is the largest food reserve most city homes have. It is also the first thing an outage spoils."
+"blurb": "Sits behind your fridge, waiting for its moment.",
+"d": "Lives between the wall and the appliance and takes over by itself when the power drops, so the food you already own survives. No generator, no fuel, no extension cords across the kitchen.",
+"w": "A full fridge is the biggest food reserve most city homes have. It is also the first casualty of every blackout."
 },
 {
 "s": "jack",
@@ -95,7 +95,7 @@
 "c": "power",
 "cost": 1839,
 "a": 1,
-"blurb": "Four kilowatt-hours of home backup on wheels.",
+"blurb": "Four kilowatt-hours of \"not my problem\", on wheels.",
 "d": "Enough stored energy to carry a household's essentials through a multi-day outage, in a unit you can roll to another room or load into a car. Add solar panels and it refills itself.",
 "w": "Energy you store yourself is the one supply nobody can reprice while you sleep."
 },
@@ -107,9 +107,9 @@
 "c": "power",
 "cost": 749,
 "a": 1,
-"blurb": "Mid-size home backup, built with the Red Cross.",
+"blurb": "Mid-size home backup, built with the Red Cross. They have seen things.",
 "d": "The middle of the range: enough to keep communications, lights and small appliances going, light enough for one person to carry down the stairs.",
-"w": "The first rule of any outage is to stay reachable. That takes power."
+"w": "Rule one of any outage: stay reachable. Rule two: that takes power."
 },
 {
 "s": "pd",
@@ -119,9 +119,9 @@
 "c": "power",
 "cost": 59.99,
 "a": 1,
-"blurb": "A solar panel that folds to the size of a paperback.",
+"blurb": "A solar panel the size of a paperback, and more use in a crisis than most paperbacks.",
 "d": "Hang it in a window or off a pack and it fills the included power bank, which then fills your phone. The cheapest way to stop depending on a working outlet.",
-"w": "A phone with no charge is a brick. This keeps one alive from a balcony."
+"w": "A phone with no charge is an expensive coaster. This keeps one alive from a balcony."
 },
 {
 "s": "grayl",
@@ -131,9 +131,9 @@
 "c": "water",
 "cost": 99.95,
 "a": 1,
-"blurb": "Fill, press for eight seconds, drink.",
+"blurb": "Fill, press for eight seconds, drink. That is the whole manual.",
 "d": "A bottle that purifies as you press it, removing viruses, bacteria and protozoa along with particulates and chemicals. One cartridge handles about 65 gallons. No pumping, no waiting, no tablets.",
-"w": "City water depends on pumps, treatment plants and the software that runs them. This bottle depends on your hands."
+"w": "City water depends on pumps, treatment plants and the software that runs them. This bottle depends on your arms."
 },
 {
 "s": "grayl",
@@ -143,7 +143,7 @@
 "c": "water",
 "cost": 219.95,
 "a": 1,
-"blurb": "The same purifier in titanium, so you can boil in it too.",
+"blurb": "The same purifier in titanium, so it can also make soup.",
 "d": "The GeoPress press-to-purify system with a titanium outer cup that goes straight on a stove. One object that both purifies and cooks earns its space in a small bag.",
 "w": "When space is the limit, gear that does two jobs is worth twice the shelf."
 },
@@ -155,9 +155,9 @@
 "c": "water",
 "cost": 69.09,
 "a": 1,
-"blurb": "Gravity-fed water purification for a whole household.",
+"blurb": "Gravity does the filtering. Gravity has never had an outage.",
 "d": "Pour water in the top, hang it up, and gravity does the work. Built for families and groups rather than one hiker, with no power and no pumping.",
-"w": "A household drinks gallons a day. Personal straws do not scale to a family. This does."
+"w": "A household drinks gallons a day. Personal straws do not scale to a family, and sharing one gets old fast."
 },
 {
 "s": "ns",
@@ -167,9 +167,9 @@
 "c": "food",
 "cost": 269.99,
 "a": 1,
-"blurb": "Two weeks of food for one adult, or three days for a family of four.",
-"d": "Six #10 cans, 110 servings, 20,240 calories and 77 grams of protein a day, with a shelf life of up to 25 years. Just add water. The supplier currently quotes 4 to 6 weeks to ship.",
-"w": "Grocery stores hold days of stock, not weeks, and restocking runs on automated logistics. A pantry is a buffer against someone else's outage."
+"blurb": "Two weeks of dinner, no grocery store required.",
+"d": "Six #10 cans, 110 servings, 20,240 calories and 77 grams of protein a day, with a shelf life of up to 25 years. Just add water. The supplier currently quotes 4 to 6 weeks to ship, so order before you are hungry.",
+"w": "Grocery stores hold days of stock, not weeks, and restocking runs on automated logistics. A pantry is a buffer against someone else's bad day."
 },
 {
 "s": "ns",
@@ -179,9 +179,9 @@
 "c": "food",
 "cost": 499.99,
 "a": 1,
-"blurb": "A month of complete nutrition in twelve cans.",
+"blurb": "A month of food in twelve cans. Stack, forget, feel smug.",
 "d": "Twelve #10 cans and 220 servings built around protein and essential nutrients rather than filler carbs. Stack them in a closet and stop thinking about it.",
-"w": "Thirty days is the line between riding out a disruption and being caught in it."
+"w": "Thirty days is the line between riding out a disruption and starring in it."
 },
 {
 "s": "ns",
@@ -191,9 +191,9 @@
 "c": "food",
 "cost": 229.99,
 "a": 1,
-"blurb": "A grab-and-store bucket for the first days of a blackout.",
+"blurb": "A bucket of dinner for when the lights have opinions.",
 "d": "A sealed bucket of long-life staples you can carry with one hand. A sensible first purchase if you have no reserve at all.",
-"w": "Start with the outage you are most likely to see: a few dark days."
+"w": "Start with the disaster you are most likely to actually meet: a few dark days."
 },
 {
 "s": "usc",
@@ -205,7 +205,7 @@
 "a": 1,
 "blurb": "A premium two-week reserve from the makers of the Seventy2.",
 "d": "Uncharted's own long-term food supply, built to sit beside their survival systems. For people who want the reserve handled in one order.",
-"w": "A reserve only counts if it is already in your home."
+"w": "A food reserve only counts if it is already in your home. Good intentions have no calories."
 },
 {
 "s": "ns",
@@ -217,7 +217,7 @@
 "a": 0,
 "blurb": "One week of high-protein meals in a single bucket.",
 "d": "A week of food for one person in a stackable bucket. Leave your email and we will tell you when the supplier has it again.",
-"w": "Protein is the first thing emergency rations cut. This kit keeps it."
+"w": "Protein is the first thing cheap emergency rations cut. This one keeps it."
 },
 {
 "s": "mps",
@@ -227,9 +227,9 @@
 "c": "food",
 "cost": 147.95,
 "a": 0,
-"blurb": "2,000 calories a day for fourteen days.",
+"blurb": "2,000 calories a day for fourteen days. An actual adult portion.",
 "d": "A two-week kit built to a full 2,000 calories a day, prepared with water and heat. Currently sold out at the supplier.",
-"w": "Most kits quietly assume 1,200 calories a day. This one does not."
+"w": "Most kits quietly assume you will be fine on 1,200 calories a day. You will not be fine."
 },
 {
 "s": "usc",
@@ -239,7 +239,7 @@
 "c": "comms",
 "cost": 299.99,
 "a": 1,
-"blurb": "Text and call for help by satellite when cell towers are down.",
+"blurb": "Text for help by satellite when the cell towers stop answering.",
 "d": "A pocket satellite communicator for two-way messages and SOS anywhere with a view of the sky. It needs a Garmin satellite subscription to work.",
 "w": "Cell networks fail in exactly the moments you need them. Satellites do not care what happened to the tower."
 },
@@ -251,9 +251,9 @@
 "c": "comms",
 "cost": 349.99,
 "a": 1,
-"blurb": "The smallest way to stay reachable off the grid.",
+"blurb": "The smallest way to stay findable off the grid.",
 "d": "Two-way satellite messaging and SOS in a device that clips to a strap. Requires a Garmin satellite subscription.",
-"w": "If you are leaving the city in a hurry, someone should be able to find you."
+"w": "If you are leaving the city in a hurry, someone should be able to find you. Preferably someone you like."
 },
 {
 "s": "mid",
@@ -263,9 +263,9 @@
 "c": "comms",
 "cost": 109.99,
 "a": 1,
-"blurb": "A bedside radio that wakes you when an alert is issued.",
+"blurb": "A bedside radio that wakes you only when it matters.",
 "d": "Receives NOAA weather and emergency broadcasts directly over the air. No app, no account, no feed deciding what you see.",
-"w": "Official broadcast is the one channel that cannot be flooded with synthetic noise."
+"w": "Official broadcast is the one channel nobody can flood with synthetic nonsense."
 },
 {
 "s": "mid",
@@ -275,9 +275,9 @@
 "c": "comms",
 "cost": 199.99,
 "a": 1,
-"blurb": "A 15-watt two-way radio for your vehicle.",
+"blurb": "Fifteen watts of \"can you hear me\" for your vehicle.",
 "d": "Car-to-car and car-to-home voice with no network in between. GMRS use in the US requires an FCC licence, which covers your household and has no exam.",
-"w": "A family that can talk without a carrier can coordinate when carriers are down."
+"w": "A family that can talk without a carrier can coordinate when carriers are down. Or argue about directions in private."
 },
 {
 "s": "mid",
@@ -287,9 +287,9 @@
 "c": "comms",
 "cost": 109.99,
 "a": 0,
-"blurb": "A crank radio that also charges your phone.",
+"blurb": "A crank radio that also charges your phone. Arms required.",
 "d": "Hand crank, solar and battery power, with a built-in power bank. Sold out at the supplier right now.",
-"w": "The radio that works when every battery in the house is flat."
+"w": "The radio that works when every battery in the house is flat and morale is low."
 },
 {
 "s": "mk",
@@ -299,9 +299,9 @@
 "c": "comms",
 "cost": 42.99,
 "a": 0,
-"blurb": "A card-sized radio for texting with no cell service at all.",
+"blurb": "A card-sized radio for texting with zero bars.",
 "d": "Pairs with your phone and passes encrypted text messages from device to device over long-range radio. No carrier and no internet. Sold out at the supplier right now.",
-"w": "Mesh radios form a network out of the people who carry them. Nobody can switch it off centrally."
+"w": "Mesh radios build a network out of the people carrying them. There is no off switch for anyone to find."
 },
 {
 "s": "mos",
@@ -311,9 +311,9 @@
 "c": "signal",
 "cost": 90,
 "a": 1,
-"blurb": "Seal a laptop inside and nothing gets in or out.",
+"blurb": "Seal your laptop inside. It cannot hear you now.",
 "d": "Blocks Wi-Fi, cellular, Bluetooth and GPS when rolled shut. Large enough for a laptop or a stack of drives and phones. The same bags are used to protect digital evidence.",
-"w": "Devices report where you are and listen for instructions. This is the off switch they do not have."
+"w": "Your devices report where you are and listen for instructions. This is the off switch they forgot to include."
 },
 {
 "s": "mos",
@@ -323,9 +323,9 @@
 "c": "signal",
 "cost": 195,
 "a": 1,
-"blurb": "An everyday backpack with a signal-blocking compartment.",
+"blurb": "Looks like a commuter bag. Behaves like a bunker.",
 "d": "Looks like a commuter bag. Inside, a shielded compartment takes a laptop and phones off every network until you take them out.",
-"w": "Privacy you have to remember to switch on gets forgotten. Privacy built into your bag does not."
+"w": "Privacy you have to remember to switch on gets forgotten. Privacy sewn into your backpack does not."
 },
 {
 "s": "mos",
@@ -335,9 +335,9 @@
 "c": "signal",
 "cost": 297,
 "a": 1,
-"blurb": "Waterproof and signal-proof, forty litres.",
+"blurb": "Waterproof and signal-proof. Forty litres of leave-me-alone.",
 "d": "A dry bag and a faraday enclosure in one pack. Electronics inside are shielded from water and from every wireless signal.",
-"w": "The electronics you are counting on later need to survive what comes first."
+"w": "The electronics you are counting on later have to survive whatever happens first."
 },
 {
 "s": "pd",
@@ -347,9 +347,9 @@
 "c": "knowledge",
 "cost": 297,
 "a": 1,
-"blurb": "All of Wikipedia, maps and medical guides on a private hotspot that needs no internet.",
+"blurb": "All of Wikipedia in a box that has never heard of the internet.",
 "d": "Plug it in and up to 20 phones or laptops can search the complete English Wikipedia, street maps, repair guides and medical references over its own Wi-Fi. Nothing leaves the room and nothing needs a connection.",
-"w": "If answers only come from a handful of AI services, a copy of human knowledge you own outright becomes the scarce thing."
+"w": "If every answer ends up coming from a handful of AI services, an unedited copy of human knowledge becomes the rare thing. Own one."
 },
 {
 "s": "pd",
@@ -361,7 +361,7 @@
 "a": 1,
 "blurb": "The same offline library, for a Raspberry Pi you already own.",
 "d": "The Prepper Disk Premium content on a pre-loaded card. Bring your own Raspberry Pi and you have the offline library for less.",
-"w": "Knowledge kept offline cannot be edited, paywalled or taken down."
+"w": "Knowledge kept offline cannot be edited, paywalled or quietly \"improved\"."
 },
 {
 "s": "mm",
@@ -371,9 +371,9 @@
 "c": "medical",
 "cost": 144.45,
 "a": 1,
-"blurb": "A serious first aid kit for two or three people.",
+"blurb": "A serious first aid kit for two or three people, or one very clumsy one.",
 "d": "More than 115 supplies in fold-out pages, so you can find what you need with shaking hands. Sized for a household, a car or a pack.",
-"w": "When emergency rooms are overwhelmed, the first hour is yours to handle."
+"w": "When emergency rooms are overwhelmed, the first hour is yours to handle. Bring more than a novelty bandage."
 },
 {
 "s": "mm",
@@ -383,8 +383,8 @@
 "c": "medical",
 "cost": 178.33,
 "a": 1,
-"blurb": "First aid for the whole home in one order.",
-"d": "My Medic's bundle for stocking a house properly, instead of the half-empty box under the sink.",
+"blurb": "First aid for the whole house, not the sad box under the sink.",
+"d": "My Medic's bundle for stocking a home properly, in one order.",
 "w": "Most home injuries are handled at home. Stock for that."
 },
 {
@@ -397,7 +397,7 @@
 "a": 0,
 "blurb": "Trauma and first aid supplies set up for a vehicle.",
 "d": "A vehicle-ready bundle. Sold out at the supplier right now.",
-"w": "Your car is where you are most likely to be first on scene."
+"w": "Your car is where you are most likely to be first on the scene."
 },
 {
 "s": "usc",
@@ -407,51 +407,51 @@
 "c": "kits",
 "cost": 689,
 "a": 1,
-"blurb": "Seventy-two hours of gear for two people, packed and labelled.",
+"blurb": "Seventy-two hours of gear for two, packed by someone calmer than you.",
 "d": "More than 60 professional-grade tools in a waterproof pack, organised so you can use them without thinking. This is a preorder at the supplier: expect several weeks before it ships.",
-"w": "If you buy one thing, buy the bag that is already packed."
+"w": "If you buy one thing, buy the bag that is already packed. Panic is a terrible packer."
 }
 ],
 "categories": [
 [
 "power",
 "Power",
-"Electricity you store and make yourself."
+"Electricity that does not depend on anyone's good mood."
 ],
 [
 "water",
 "Water",
-"Clean water without the tap."
+"Hydration without the municipal middleman."
 ],
 [
 "food",
 "Food",
-"Reserves that keep for decades."
+"Dinner plans through roughly 2051."
 ],
 [
 "comms",
 "Communication",
-"Reach people without a carrier."
+"Reach your people when the bars disappear."
 ],
 [
 "signal",
 "Signal privacy",
-"Take devices off every network."
+"Stop your devices talking behind your back."
 ],
 [
 "knowledge",
 "Offline knowledge",
-"Human knowledge you own outright."
+"A backup copy of civilisation. Fits in a drawer."
 ],
 [
 "medical",
 "Medical",
-"Handle the first hour yourself."
+"For the hour before help arrives."
 ],
 [
 "kits",
 "Ready kits",
-"Packed, labelled, ready to carry."
+"Already packed, so panic has nothing to do."
 ]
 ],
 "guides": [
@@ -459,41 +459,44 @@
 "slug": "first-72-hours",
 "title": "The first 72 hours in an apartment",
 "body": [
-"Most disruptions resolve within three days. Plan for those three days first and everything after gets easier.",
-"Water comes first: one gallon per person per day. Fill containers the moment something looks wrong, while the pressure is still there.",
-"Then power for communication. A charged power bank and a radio matter more than lights.",
+"Most disruptions sort themselves out within three days. Plan for those three days first and everything after gets easier. Three days is also roughly how long neighbours stay polite.",
+"Water comes first: one gallon per person per day. Fill containers the moment something looks wrong, while the pressure is still there. Nobody has ever regretted a full bathtub.",
+"Then power for communication. A charged power bank and a radio matter more than lights. You can sit in the dark. You cannot sit in the dark and also not know what is going on.",
 "Then food you can eat cold. Save the cooking for day two, when you know how long this will last.",
-"Write your plan on paper. A plan stored on a phone is a plan that needs a battery."
+"Write your plan on paper. A plan stored on a phone is a plan that needs a battery, and the phone will pick that moment to update."
 ]
 },
 {
 "slug": "why-ai-changes-prep",
 "title": "What the age of AI changes about being prepared",
 "body": [
-"Old-style preparedness planned for storms and earthquakes. Those still happen. What is new is how much of daily life now runs through a few automated systems.",
-"Electricity is contested: data centers compete with homes for the same supply. Stored power becomes more valuable every year.",
-"Information is harder to trust: when anything can be generated, a reference you hold offline is worth more than a search result.",
-"Privacy takes effort: devices are always listening for a network. Being able to go silent on purpose is a skill and a piece of equipment.",
-"None of this calls for panic. It calls for a short list of things you own that keep working when the automated version does not."
+"Let's get the robot uprising out of the way: we have no inside information, and if we did, we would be selling something larger than water bottles. What is actually changing is quieter, and worth a short list.",
+"Old-style preparedness planned for storms and earthquakes. Those still happen. What is new is how much of daily life now runs through a few automated systems that are very fast, very efficient, and not especially interested in you.",
+"Electricity is contested. Data centers compete with homes for the same supply, and they have better lawyers. Stored power gets more valuable every year.",
+"Information is harder to trust. When anything can be generated, a reference you hold offline is worth more than a search result.",
+"Privacy takes effort. Your devices are always listening for a network. Being able to go silent on purpose is now both a skill and a piece of equipment.",
+"None of this calls for panic, a bunker, or a beard. It calls for a short list of things you own that keep working when the automated version does not."
 ]
 },
 {
 "slug": "offline-library",
 "title": "Build an offline library in one weekend",
 "body": [
+"The internet is the greatest library ever built, and you are renting it. Here is how to own a copy.",
 "Pick a device that serves files over its own Wi-Fi, so every phone in the house can read from it.",
-"Load the references you would actually search for: an encyclopedia, street maps of your region, a first aid manual, repair guides for what you own.",
-"Add your own documents: IDs, insurance, prescriptions, contacts. Scan them now.",
-"Store it in a signal-blocking bag with a small battery. Test it twice a year."
+"Load the references you would actually search for: an encyclopedia, street maps of your region, a first aid manual, repair guides for what you own. Be honest about this. You will not read philosophy during an outage.",
+"Add your own documents: IDs, insurance, prescriptions, contacts. Scan them now, while scanning is merely boring.",
+"Store it in a signal-blocking bag with a small battery. Test it twice a year. A backup you have never tested is a rumour."
 ]
 },
 {
 "slug": "talk-without-carriers",
 "title": "How to stay in touch when cell service is down",
 "body": [
-"Agree on a meeting place and a check-in time before you need them. This costs nothing and solves most of the problem.",
+"Your phone is a brilliant device that becomes a flashlight the moment the towers go quiet. Plan accordingly.",
+"Agree on a meeting place and a check-in time before you need them. This costs nothing and solves most of the problem, which is why almost nobody does it.",
 "For the same neighbourhood, mesh radios pass text from device to device with no network.",
-"For the same region, GMRS radios carry voice for miles. The US licence covers your whole household.",
+"For the same region, GMRS radios carry voice for miles. The US licence covers your whole household and has no exam.",
 "For anywhere, a satellite messenger reaches people from any place with open sky.",
 "Keep one broadcast radio for official alerts. It is the channel hardest to fake."
 ]
@@ -504,7 +507,7 @@
 "slug": "shipping",
 "title": "Shipping",
 "body": [
-"We hold no inventory. When you order, we buy the item from its maker or an authorised seller and they ship it straight to you.",
+"We hold no inventory, which is very on-brand for a company that expects supply chains to wobble. When you order, we buy the item from its maker or an authorised seller and they ship it straight to you.",
 "Before you pay, we confirm with that supplier that the item is in stock and what it costs. Shipping is shown before you pay.",
 "Delivery time is set by the supplier and differs by item. Where a supplier quotes a wait, such as a preorder, we say so on the product page. We email tracking as soon as the supplier provides it.",
 "We currently ship within the United States only."
@@ -514,7 +517,7 @@
 "slug": "returns",
 "title": "Returns and refunds",
 "body": [
-"If something arrives damaged, wrong, or not as described, contact us and we will put it right with a replacement or a refund.",
+"If something arrives damaged, wrong, or not as described, contact us and we will put it right with a replacement or a refund. We joke about the end of the world. We do not joke about your order.",
 "For other returns, contact us first. Because items ship from their makers, a return goes back to that supplier and follows their return window and conditions. We will tell you what applies to your item and handle the paperwork.",
 "Food, water treatment and medical supplies that have been opened usually cannot be returned.",
 "Refunds go back to the payment method you used once the supplier confirms the return."
@@ -524,6 +527,7 @@
 "slug": "privacy",
 "title": "Privacy",
 "body": [
+"Short version: we sell signal-blocking bags, so selling your data would be awkward. We don't.",
 "We collect what we need to serve you: your name, email and delivery address when you order, your email when you join a waiting list or the email list, and what is typed into search so we know what to source next.",
 "We pass your name and delivery address to the supplier that ships your order. We do not sell your information or share it for advertising.",
 "Card payments are handled by our payment provider. We never see or store your card number.",
@@ -534,8 +538,9 @@
 "slug": "contact",
 "title": "Contact",
 "body": [
-"Questions about an item, an order or a return? Send a message and we will reply by email."
+"Questions about an item, an order or a return? Send a message. A human reads it and replies by email."
 ]
 }
-]
+],
+"copy_version": 2
 }

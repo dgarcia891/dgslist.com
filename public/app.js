@@ -64,7 +64,7 @@ function wire(id, path, extra, done) {
     catch (err) { msg.className = 'msg err'; msg.textContent = err.message; }
   });
 }
-const signup = () => `<section class="signup"><div><h2>One useful email a week</h2><p>How to use what you own, what is newly in stock, and what is worth having as more of daily life gets automated.</p></div>${captureForm('sub', 'Send me the guides')}</section>`;
+const signup = () => `<section class="signup"><div><h2>Dispatches from before the uprising</h2><p>One useful email a week: how to use what you own, what is newly in stock, and what is worth having as daily life gets more automated. No spam. We are not the robots.</p></div>${captureForm('sub', 'Send me the guides')}</section>`;
 
 const views = {
   home() {
@@ -73,15 +73,15 @@ const views = {
     const feature = pick('kits') || live.find((p) => p.image_url) || live[0];
     const start = ['water', 'power', 'knowledge', 'food'].map(pick).filter(Boolean);
     const fresh = state.products.filter(isNew).sort(liveFirst).slice(0, 8);
-    main.innerHTML = `<section class="hero"><div><h1>Own what still works when the <b>machines</b> don’t.</h1>
-      <p class="lede">Premium power, water, food and offline knowledge for city households, chosen for a world that runs on automation.</p>
+    main.innerHTML = `<section class="hero"><div><h1>Prepare like the <b>robots</b> are reading this.</h1>
+      <p class="lede">They probably are. Premium power, water, food and offline knowledge for city households: calm, well-made gear for a future that is getting weird.</p>
       <div class="cta"><a class="btn" href="#/c/kits">Shop ready kits</a><a class="btn ghost" href="#/g/why-ai-changes-prep">Why now</a></div></div>
       ${feature ? `<a class="feature" href="#/p/${esc(feature.slug)}">${shot(feature)}<span class="cap"><h3>${esc(feature.title)}</h3><span>${money(feature.price_cents)}</span></span></a>` : ''}</section>
-      <div class="assure"><div><b>Checked before you pay</b><span>We confirm stock and price with the supplier at checkout.</span></div><div><b>Ships from the maker</b><span>Direct from the brand or its authorised seller.</span></div><div><b>Ask for anything</b><span>Search for it. If we do not list it, we go and find it.</span></div></div>
+      <div class="assure"><div><b>Checked before you pay</b><span>We ask the supplier, live, at checkout. No stock, no charge, no drama.</span></div><div><b>Ships from the maker</b><span>Straight from the brand or its authorised seller. No mystery warehouse.</span></div><div><b>Ask for anything</b><span>Search for it. If we don't carry it, we go and find it. We're resourceful like that.</span></div></div>
       ${band('Departments', '', `<div class="depts">${state.categories.map((c) => { const n = live.filter((p) => p.category === c[0]).length, p = pick(c[0]) || { category: c[0] };
         return `<a class="dept" href="#/c/${c[0]}">${shot(p)}<span class="label"><h3>${esc(c[1])}</h3><i>${n ? n + ' in stock' : 'Sold out'}</i></span></a>`; }).join('')}</div>`)}
-      ${band('Start here', 'Four things that cover the most ground if you own nothing yet.', rows(start))}
-      ${fresh.length ? band('New arrivals', 'Listed in the last two weeks.', rows(fresh), '<a href="#/new">See everything new</a>') : ''}
+      ${band('Start here', 'Own nothing yet? Start with these four. Future you says thanks.', rows(start))}
+      ${fresh.length ? band('New arrivals', 'Freshly found, listed in the last two weeks.', rows(fresh), '<a href="#/new">See everything new</a>') : ''}
       ${band('Guides', '', `<div class="glist">${state.guides.map((g) => `<a href="#/g/${g.slug}">${esc(g.title)}</a>`).join('')}</div>`)}${signup()}`;
     wire('sub', 'subscribe', () => ({}), 'You are on the list.');
   },
@@ -92,7 +92,7 @@ const views = {
   },
   new() {
     const list = state.products.filter(isNew);
-    main.innerHTML = `<div class="page"><h1>New arrivals</h1><p class="note">Everything listed in the last two weeks.</p>${rows(list) || '<p class="note">Nothing new this fortnight. Search for what you want and we will go and find it.</p>'}</div>`;
+    main.innerHTML = `<div class="page"><h1>New arrivals</h1><p class="note">Everything we found in the last two weeks.</p>${rows(list) || '<p class="note">Nothing new this fortnight. Either the world is stable or we are slacking. Search for what you want and we will go and find it.</p>'}</div>`;
   },
   p(slug) {
     const p = state.products.find((x) => x.slug === slug); if (!p) return views.missing();
@@ -100,18 +100,18 @@ const views = {
     document.title = `${p.title} | Holdout`;
     main.innerHTML = `<div class="page${out ? ' out' : ''}"><p class="crumb"><a href="#/">Store</a> / <a href="#/c/${p.category}">${esc(catName(p.category))}</a></p>
       <div class="item">${shot(p)}<div class="info"><p class="brand">${esc(p.brand)}</p><h1>${esc(p.title)}</h1><p class="blurb">${esc(p.blurb)}</p>
-        ${out ? `<p class="price">Sold out</p><p class="stock gone">The supplier has none right now</p>${captureForm('wait', 'Tell me when it is back')}<p class="small">Leave your email and we will tell you when it is back, or find it elsewhere.</p>`
+        ${out ? `<p class="price">Sold out</p><p class="stock gone">The supplier has none right now. Apparently we are not the only ones preparing.</p>${captureForm('wait', 'Tell me when it is back')}<p class="small">Leave your email and we will tell you when it is back, or find it elsewhere.</p>`
               : `<p class="price">${money(p.price_cents)}</p><p class="stock">In stock at the supplier, checked ${esc(day(p.checked_at))}</p><button class="btn" id="buy">Check stock and buy</button><p class="small">We confirm the price with the supplier again before you pay. Shipping is shown then too.</p>`}
         <dl class="plate"><div><dt>Department</dt><dd>${esc(catName(p.category))}</dd></div><div><dt>Made by</dt><dd>${esc(p.brand)}</dd></div><div><dt>Ships from</dt><dd>${esc(p.brand)} or authorised seller</dd></div></dl></div></div>
       <div class="story"><div><p>${esc(p.description)}</p>
-        ${out ? '' : `<ol class="steps"><li>You choose it. We ask the supplier, right then, whether it is in stock and what it costs today.</li><li>If it is confirmed, you pay. If not, you are not charged.</li><li>It ships to you directly from ${esc(p.brand)} or their authorised seller.</li></ol>`}</div>
+        ${out ? '' : `<ol class="steps"><li>You choose it. We ask the supplier, right then, whether it is in stock and what it costs today.</li><li>Confirmed? You pay. Not confirmed? You don't. It is a simple system.</li><li>It ships to you directly from ${esc(p.brand)} or their authorised seller.</li></ol>`}</div>
         ${p.why ? `<aside class="why"><h2>Why it matters now</h2><p>${esc(p.why)}</p></aside>` : '<span></span>'}</div></div>`;
     wire('wait', 'waitlist', () => ({ id: p.id }), 'We will email you when it is available.');
     $('#buy')?.addEventListener('click', () => checkout(p));
   },
   async search(q) {
     q = decodeURIComponent(q || ''); $('#q').value = q;
-    main.innerHTML = `<div class="page"><h1>Looking for “${esc(q)}”</h1><p class="note">Checking our shelves and our suppliers.</p><div class="pulse"></div></div>`;
+    main.innerHTML = `<div class="page"><h1>Looking for “${esc(q)}”</h1><p class="note">Checking our shelves, then everybody else's.</p><div class="pulse"></div></div>`;
     let list;
     if (state.live) {
       try { list = (await api('search?q=' + encodeURIComponent(q))).products;
@@ -124,11 +124,11 @@ const views = {
     if (location.hash !== '#/search/' + encodeURIComponent(q)) return;
     main.innerHTML = `<div class="page"><h1>${list.length ? `${list.length} result${list.length > 1 ? 's' : ''} for “${esc(q)}”` : `Nothing for “${esc(q)}” yet`}</h1>
       ${rows(list)}<section class="signup"><div><h2>${list.length ? 'Not what you meant?' : 'We will find it for you'}</h2>
-      <p>Tell us what you are after. We look for it at our suppliers and email you when it is listed.</p></div>
+      <p>Tell us what you are after. We hunt it down at our suppliers and email you when it is listed. Consider us your slightly paranoid personal shopper.</p></div>
       ${captureForm('req', 'Find this for me', `<label class="sr" for="req-q">What you want</label><input id="req-q" name="q" value="${esc(q)}" required>`)}</section></div>`;
     wire('req', 'request', () => ({}), 'Noted. We will email you when we have it.');
   },
-  guides() { main.innerHTML = `<div class="page"><h1>Guides</h1><p class="note">Short, practical, and written for people who live in cities.</p><div class="glist">${state.guides.map((g) => `<a href="#/g/${g.slug}">${esc(g.title)}</a>`).join('')}</div>${signup()}</div>`; wire('sub', 'subscribe', () => ({}), 'You are on the list.'); },
+  guides() { main.innerHTML = `<div class="page"><h1>Guides</h1><p class="note">Short, practical, and written for people who live in cities and would like to keep doing so.</p><div class="glist">${state.guides.map((g) => `<a href="#/g/${g.slug}">${esc(g.title)}</a>`).join('')}</div>${signup()}</div>`; wire('sub', 'subscribe', () => ({}), 'You are on the list.'); },
   g(slug) {
     const g = state.guides.find((x) => x.slug === slug); if (!g) return views.missing();
     main.innerHTML = `<div class="page guide"><p class="crumb"><a href="#/guides">Guides</a></p><h1>${esc(g.title)}</h1><p class="note"></p>${g.body.map((t) => `<p>${esc(t)}</p>`).join('')}${signup()}</div>`;
@@ -141,7 +141,7 @@ const views = {
     wire('msg', 'contact', () => ({}), 'Sent. We will reply by email.');
   },
   thanks(id) { main.innerHTML = `<div class="page"><h1>Order ${esc(id)} received</h1><p class="note">Thank you. We are placing it with the supplier now and will email tracking as soon as it ships.</p><div class="cta"><a class="btn" href="#/">Back to the store</a></div></div>`; },
-  missing() { main.innerHTML = `<div class="page"><h1>That page is not here</h1><p class="note">Search for what you want. If we do not carry it, we go and look for it.</p><div class="cta"><a class="btn" href="#/">Back to the store</a></div></div>`; },
+  missing() { main.innerHTML = `<div class="page"><h1>That page did not survive</h1><p class="note">Search for what you want. If we do not carry it, we go and look for it.</p><div class="cta"><a class="btn" href="#/">Back to the store</a></div></div>`; },
   async admin() {
     const key = sessionStorage.getItem('k');
     if (!key) {
@@ -165,8 +165,8 @@ async function checkout(p) {
   if (!state.live) return show(`<h2 id="dlg-title">Preview only</h2><p>The live store checks the supplier at this step. This preview is not connected, so nothing was checked or ordered.</p>${close}`);
   let v;
   try { v = await api('verify', { id: p.id }); } catch { v = { confirmed: false }; }
-  if (!v.confirmed) return show(`<h2 id="dlg-title">We could not reach the supplier</h2><p>We will not sell something we cannot confirm. Try again in a minute.</p>${close}`);
-  if (!v.available) { p.status = 'sold_out'; route(); return show(`<h2 id="dlg-title">It just sold out</h2><p>The supplier has none left. You have not been charged. Leave your email on the page and we will tell you when it is back.</p>${close}`); }
+  if (!v.confirmed) return show(`<h2 id="dlg-title">We could not reach the supplier</h2><p>We will not sell something we cannot confirm. Try again in a minute. They are probably just busy, not overthrown.</p>${close}`);
+  if (!v.available) { p.status = 'sold_out'; route(); return show(`<h2 id="dlg-title">It just sold out</h2><p>Someone prepared faster than you. The supplier has none left and you have not been charged. Leave your email on the page and we will tell you when it is back.</p>${close}`); }
   const changed = v.price_cents !== p.price_cents; p.price_cents = v.price_cents;
   const total = v.price_cents + v.shipping_cents;
   show(`<h2 id="dlg-title">In stock. Confirmed just now.</h2>${changed ? '<p>The supplier changed their price since this page loaded. The current price is below.</p>' : ''}
